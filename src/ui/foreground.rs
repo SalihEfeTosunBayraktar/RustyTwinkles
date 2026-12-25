@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicIsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 
 use windows::core::PWSTR;
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT, WPARAM};
@@ -8,8 +8,8 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetWindowRect, GetWindowThreadProcessId, PostMessageW, EVENT_SYSTEM_FOREGROUND, WINEVENT_OUTOFCONTEXT,
-    WINEVENT_SKIPOWNPROCESS, WM_APP,
+    GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, PostMessageW, EVENT_OBJECT_LOCATIONCHANGE,
+    EVENT_SYSTEM_FOREGROUND, OBJID_WINDOW, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_APP,
 };
 
 use crate::model::AppError;
@@ -20,10 +20,17 @@ pub const WM_APP_FOREGROUND: u32 = WM_APP + 4;
 
 const MAX_PATH_CHARS: usize = 1024;
 static TARGET_HWND: AtomicIsize = AtomicIsize::new(0);
+// Tam ekran geçişi izlenen pencere ve son bilinen durumu / The window followed for full screen toggles and its last state
+static FOLLOWED_HWND: AtomicIsize = AtomicIsize::new(0);
+static FOLLOWED_FULL: AtomicBool = AtomicBool::new(false);
 
 // Ön plan değişimini yoklamadan, olay tabanlı izleyen RAII kancası (kendi işlemimiz atlanır)
 // RAII hook watching foreground changes by event instead of polling (our own process is skipped)
-pub struct ForegroundHook(HWINEVENTHOOK);
+pub struct ForegroundHook {
+    hook: HWINEVENTHOOK,
+    // Yalnız "tam ekranda" kuralı olan uygulama öndeyken kurulur / Installed only while an app with a "fullscreen only" rule is in front
+    follow: Option<HWINEVENTHOOK>,
+}
 
 impl ForegroundHook {
     pub fn install(hwnd: HWND) -> Result<Self, AppError> {
@@ -35,14 +42,57 @@ impl ForegroundHook {
         if hook.0.is_null() {
             return Err(AppError::Ui("SetWinEventHook(EVENT_SYSTEM_FOREGROUND) failed".to_string()));
         }
-        Ok(Self(hook))
+        announce_current(hwnd);
+        Ok(Self { hook, follow: None })
+    }
+
+    // Ön plandaki pencerenin tam ekrana girip çıkmasını izler (olay, yoklama yok); None izlemeyi bırakır
+    // Follows the foreground window in and out of full screen (by event, no polling); None stops following
+    pub fn follow_fullscreen(&mut self, window: Option<HWND>, fullscreen: bool) {
+        let raw = window.map_or(0, |h| h.0 as isize);
+        FOLLOWED_FULL.store(fullscreen, Ordering::Release);
+        if FOLLOWED_HWND.swap(raw, Ordering::AcqRel) == raw && self.follow.is_some() == window.is_some() {
+            return;
+        }
+        unhook(self.follow.take());
+        self.follow = window.and_then(watch_location);
+    }
+}
+
+// Açılışta zaten önde olan uygulama için olay gelmez; bir kez kendimiz bildiririz
+// No event arrives for the app already in front at startup, so report it once ourselves
+fn announce_current(target: HWND) {
+    // SAFETY: Plain query; posting to our own window.
+    unsafe {
+        let current = GetForegroundWindow();
+        if !current.0.is_null() {
+            let _ = PostMessageW(target, WM_APP_FOREGROUND, WPARAM(current.0 as usize), LPARAM(0));
+        }
+    }
+}
+
+// Yalnız o sürecin konum olaylarını dinler / Listens to location events of that one process only
+fn watch_location(window: HWND) -> Option<HWINEVENTHOOK> {
+    let mut pid = 0u32;
+    // SAFETY: Out-of-context hook with a plain callback; unhooked through `unhook`.
+    let hook = unsafe {
+        GetWindowThreadProcessId(window, Some(&mut pid));
+        SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, None, Some(on_location), pid, 0, WINEVENT_OUTOFCONTEXT)
+    };
+    (pid != 0 && !hook.0.is_null()).then_some(hook)
+}
+
+fn unhook(hook: Option<HWINEVENTHOOK>) {
+    if let Some(hook) = hook {
+        // SAFETY: The handle came from SetWinEventHook and is released once.
+        unsafe { let _ = UnhookWinEvent(hook); }
     }
 }
 
 impl Drop for ForegroundHook {
     fn drop(&mut self) {
-        // SAFETY: The handle came from SetWinEventHook and is released once.
-        unsafe { let _ = UnhookWinEvent(self.0); }
+        self.follow_fullscreen(None, false);
+        unhook(Some(self.hook));
         TARGET_HWND.store(0, Ordering::Release);
     }
 }
@@ -50,6 +100,18 @@ impl Drop for ForegroundHook {
 unsafe extern "system" fn on_event(_hook: HWINEVENTHOOK, event: u32, hwnd: HWND, _object: i32, _child: i32, _thread: u32, _time: u32) {
     let target = TARGET_HWND.load(Ordering::Acquire);
     if event == EVENT_SYSTEM_FOREGROUND && target != 0 && !hwnd.0.is_null() {
+        let _ = PostMessageW(HWND(target as *mut _), WM_APP_FOREGROUND, WPARAM(hwnd.0 as usize), LPARAM(0));
+    }
+}
+
+unsafe extern "system" fn on_location(_hook: HWINEVENTHOOK, _event: u32, hwnd: HWND, object: i32, child: i32, _thread: u32, _time: u32) {
+    let followed = FOLLOWED_HWND.load(Ordering::Acquire);
+    if object != OBJID_WINDOW.0 || child != 0 || followed == 0 || hwnd.0 as isize != followed {
+        return;
+    }
+    let full = is_fullscreen(hwnd);
+    let target = TARGET_HWND.load(Ordering::Acquire);
+    if FOLLOWED_FULL.swap(full, Ordering::AcqRel) != full && target != 0 {
         let _ = PostMessageW(HWND(target as *mut _), WM_APP_FOREGROUND, WPARAM(hwnd.0 as usize), LPARAM(0));
     }
 }
@@ -96,19 +158,5 @@ fn is_fullscreen(hwnd: HWND) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn r(l: i32, t: i32, rt: i32, b: i32) -> RECT {
-        RECT { left: l, top: t, right: rt, bottom: b }
-    }
-
-    #[test]
-    fn only_a_window_covering_the_whole_monitor_is_fullscreen() {
-        let monitor = r(0, 0, 1920, 1080);
-        assert!(covers(r(0, 0, 1920, 1080), monitor));
-        assert!(covers(r(-8, -8, 1928, 1088), monitor), "borderless slightly oversized");
-        assert!(!covers(r(0, 0, 1920, 1040), monitor), "maximized above the taskbar is not fullscreen");
-        assert!(!covers(r(100, 100, 900, 700), monitor));
-    }
-}
+#[path = "foreground_tests.rs"]
+mod tests;

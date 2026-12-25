@@ -111,3 +111,14 @@ fn the_title_falls_back_to_the_exe_and_set_info_only_fills_given_fields() {
     let blank = AppProfile { name: Some("  ".into()), ..list[0].clone() };
     assert_eq!(blank.title(), "vlc.exe");
 }
+
+#[test]
+fn only_an_enabled_fullscreen_only_rule_needs_the_app_followed() {
+    let mut rules = vec![rule("a", "vlc.exe")];
+    assert!(!needs_fullscreen_watch(&rules, "vlc.exe"), "an always-on rule does not care about full screen");
+    rules[0].fullscreen_only = true;
+    assert!(needs_fullscreen_watch(&rules, "VLC.exe"));
+    assert!(!needs_fullscreen_watch(&rules, "mpv.exe"));
+    rules[0].enabled = false;
+    assert!(!needs_fullscreen_watch(&rules, "vlc.exe"));
+}

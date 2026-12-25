@@ -71,6 +71,12 @@ pub fn find_profile<'a>(profiles: &'a [AppProfile], exe: &str, fullscreen: bool)
     profiles.iter().find(|p| p.enabled && p.exe == exe && (!p.fullscreen_only || fullscreen))
 }
 
+// Uygulama öndeyken tam ekrana geçişi izlemeye değer mi / Whether full screen toggles of this app can change the outcome
+pub fn needs_fullscreen_watch(profiles: &[AppProfile], exe: &str) -> bool {
+    let exe = exe.to_lowercase();
+    profiles.iter().any(|p| p.enabled && p.fullscreen_only && p.exe == exe)
+}
+
 // Ön plan değişimi sonrası yapılacak tek adım / The single step to take after a foreground change
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProfileStep {
