@@ -102,3 +102,33 @@ fn file_missing_fields_loads_with_defaults() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+
+fn repo_with_bytes(label: &str, bytes: &[u8]) -> (PathBuf, FileSettingsRepository) {
+    let dir = unique_temp_dir(label);
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("settings.json");
+    fs::write(&path, bytes).unwrap();
+    let defaults = UserSettings::with_defaults(ThemeMode::Dark, Language::Tr);
+    (dir, FileSettingsRepository::new(path, defaults))
+}
+
+#[test]
+fn non_utf8_file_is_quarantined_instead_of_blocking_startup() {
+    let (dir, repo) = repo_with_bytes("binary", &[0xFF, 0xFE, 0x00, 0x9C]);
+
+    let loaded = repo.load().unwrap();
+    assert_eq!(loaded.theme, ThemeMode::Dark);
+    assert_eq!(fs::read(dir.join("settings.json.bad")).unwrap(), [0xFF, 0xFE, 0x00, 0x9C]);
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn byte_order_mark_does_not_discard_the_settings() {
+    let (dir, repo) = repo_with_bytes("bom", b"\xEF\xBB\xBF{\"linked\": true}");
+
+    assert!(repo.load().unwrap().linked);
+    assert!(!dir.join("settings.json.bad").exists());
+
+    let _ = fs::remove_dir_all(&dir);
+}

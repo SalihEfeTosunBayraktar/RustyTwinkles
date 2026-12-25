@@ -13,6 +13,8 @@ use crate::ports::SettingsRepository;
 const APPDATA_ENV_VAR: &str = "APPDATA";
 const TEMP_FILE_SUFFIX: &str = "tmp";
 const CORRUPT_FILE_SUFFIX: &str = "bad";
+// Bazı düzenleyicilerin dosya başına eklediği UTF-8 işareti / UTF-8 mark some editors put first
+const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
 
 // Kullanıcı ayarlarını JSON olarak atomik biçimde saklayan dosya deposu
 // File-backed repository that atomically persists user settings as pretty JSON
@@ -85,7 +87,7 @@ impl FileSettingsRepository {
 
 impl SettingsRepository for FileSettingsRepository {
     fn load(&self) -> Result<UserSettings, AppError> {
-        let raw = match fs::read_to_string(&self.path) {
+        let raw = match fs::read(&self.path) {
             Ok(content) => content,
             Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(self.defaults.clone()),
             Err(err) => {
@@ -94,7 +96,7 @@ impl SettingsRepository for FileSettingsRepository {
                 )));
             }
         };
-        match serde_json::from_str(&raw) {
+        match serde_json::from_slice(raw.strip_prefix(UTF8_BOM).unwrap_or(&raw)) {
             Ok(settings) => Ok(settings),
             Err(err) => {
                 self.quarantine_corrupt_file(&err);
