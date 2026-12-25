@@ -185,7 +185,7 @@ target_fixed = "Sabit parlaklık"
 target_fixed_value = "Sabit parlaklık · %{n}"
 rule_description = "{exe} · {summary}"
 summary_preset = "Ön ayar: {name}"
-summary_brightness = "Parlaklık: {n}%"
+summary_brightness = "Parlaklık: %{n}"
 preset_missing = "Ön ayar silindi"
 level_title = "Parlaklık düzeyi"
 
