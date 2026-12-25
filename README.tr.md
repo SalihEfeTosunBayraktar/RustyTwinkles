@@ -80,6 +80,8 @@ Windows'ta laptop + harici monitör kurulumlarında parlaklık araçları iki kr
 | **Tepsi Tekerlek Kontrolü** | Temel genel kaydırma | **Kilitsiz kanca, orta tık hedef döngüsü, `Ctrl+1..9 + Tekerlek`** |
 | **Saat Bazlı Zamanlama** | Var | **Doğrudan `SS:DD` + `%` kuralları (elle değişimle çakışmaz)** |
 
+Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kuralları, adlandırılmış parlaklık + kontrast ön ayarları (panelde ve tepsi menüsünde), uygulamaya özel parlaklık kuralları (istenirse yalnız tam ekranda) ve boşta karartma.
+
 ---
 
 ## Kontroller ve Kısayollar

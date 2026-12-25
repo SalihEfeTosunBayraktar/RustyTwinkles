@@ -80,6 +80,8 @@ Most Windows brightness tools break on hybrid laptop + external monitor setups: 
 | **Tray Scroll** | Basic global scroll | **Lock-free hook, middle-click cycle, `Ctrl+1..9 + Scroll`** |
 | **Time-of-Day Schedules** | Yes | **Direct `HH:MM` + `%` rules (never fights manual edits)** |
 
+Also in the Settings window: sunrise/sunset schedule entries with a smooth transition, named brightness + contrast presets (panel and tray menu), per-app brightness rules (optionally only while full screen) and idle dimming.
+
 ---
 
 ## Controls & Shortcuts
