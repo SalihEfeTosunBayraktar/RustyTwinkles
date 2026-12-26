@@ -77,8 +77,9 @@ default_height = 700
 min_width = 640
 min_height = 480
 mica = true
-# Mica'nın saydam yüzeyi için GPU; cihaz pencere kapanınca bırakılır / GPU for the Mica surface; the device is released when the window closes
-gpu_rendering = true
+# Yazılım çizimi Mica saydamlığını korur; GPU sürücüsü her açılışta 2 tutamaç sızdırıyor
+# Software drawing keeps the Mica transparency; the GPU driver leaks 2 handles per opened window
+gpu_rendering = false
 nav_width = 280
 nav_compact_width = 56
 nav_compact_below = 860
