@@ -10,7 +10,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.8-4CC2FF?style=flat-square" alt="Sürüm v0.1.8" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.9-4CC2FF?style=flat-square" alt="Sürüm v0.1.9" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0067C0?style=flat-square" alt="Windows 10 / 11" />
   <img src="https://img.shields.io/badge/boyut-~1.6%20MB-2ea043?style=flat-square" alt="Boyut ~1.6 MB" />
   <img src="https://img.shields.io/badge/dil-Rust-dea584?style=flat-square" alt="Rust ile geliştirildi" />
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest">
-    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyTwinkles.exe%20(v0.1.8)-0067C0?style=for-the-badge" alt="RustyTwinkles.exe (v0.1.8) İndir" />
+    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyTwinkles.exe%20(v0.1.9)-0067C0?style=for-the-badge" alt="RustyTwinkles.exe (v0.1.9) İndir" />
   </a>
 </p>
 
@@ -57,6 +57,12 @@
     <td align="center" valign="top">
       <img src="assets/screenshots/settings-dark.png" alt="Ayarlar penceresi" width="320" /><br />
       <sub><strong>Ayarlar Penceresi</strong> &mdash; Windows 11 tarzı kategoriler: Genel, Zamanlama, Ön ayarlar, Uygulama profilleri, Boşta karartma</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="assets/screenshots/power-switch.png" alt="Ekran aç/kapa" width="640" /><br />
+      <sub><strong>Ekran Aç/Kapa</strong> &mdash; Harici monitörün simgesine tıkla, ekran kapansın ya da açılsın</sub>
     </td>
   </tr>
 </table>

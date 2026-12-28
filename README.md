@@ -10,7 +10,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.8-4CC2FF?style=flat-square" alt="Release v0.1.8" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.9-4CC2FF?style=flat-square" alt="Release v0.1.9" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0067C0?style=flat-square" alt="Windows 10 / 11" />
   <img src="https://img.shields.io/badge/size-~1.6%20MB-2ea043?style=flat-square" alt="Size ~1.6 MB" />
   <img src="https://img.shields.io/badge/built%20with-Rust-dea584?style=flat-square" alt="Built with Rust" />
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest">
-    <img src="https://img.shields.io/badge/Download-RustyTwinkles.exe%20(v0.1.8)-0067C0?style=for-the-badge" alt="Download RustyTwinkles.exe (v0.1.8)" />
+    <img src="https://img.shields.io/badge/Download-RustyTwinkles.exe%20(v0.1.9)-0067C0?style=for-the-badge" alt="Download RustyTwinkles.exe (v0.1.9)" />
   </a>
 </p>
 
@@ -57,6 +57,12 @@
     <td align="center" valign="top">
       <img src="assets/screenshots/settings-dark.png" alt="Settings window" width="320" /><br />
       <sub><strong>Settings Window</strong> &mdash; Windows 11 style categories: General, Schedule, Presets, App profiles, Idle dimming</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="assets/screenshots/power-switch.png" alt="Screen power switch" width="640" /><br />
+      <sub><strong>Screen Power Switch</strong> &mdash; Click an external monitor's icon to turn it off or on</sub>
     </td>
   </tr>
 </table>
