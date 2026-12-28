@@ -14,7 +14,7 @@ pub(super) fn snapshot(schedules: usize) -> UiSnapshot {
     settings.schedules = (0..schedules)
         .map(|i| ScheduleEntry { id: format!("s{i}"), hour: 7 + i as u8, minute: 30, brightness: BrightnessLevel::clamped(60, 0, 100), enabled: i % 2 == 0, trigger: Default::default() })
         .collect();
-    UiSnapshot { monitors: Vec::new(), settings, loading: false, error: None }
+    UiSnapshot { monitors: Vec::new(), settings, loading: false, error: None, power: Default::default() }
 }
 
 pub(super) fn frame(bundle: &ConfigBundle, snap: &UiSnapshot, state: &SwState, size: (f32, f32)) -> Frame {

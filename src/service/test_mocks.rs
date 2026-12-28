@@ -41,11 +41,23 @@ pub struct MockBackend {
     writes: Mutex<Vec<(MonitorId, u8)>>,
     contrast_writes: Mutex<Vec<(MonitorId, u8)>>,
     failing_ids: Mutex<HashSet<MonitorId>>,
+    // Güç anahtarı sahtesi / Power switch fake: writes, active topology, failure modes
+    power_writes: Mutex<Vec<(MonitorId, bool)>>,
+    active: Mutex<Vec<MonitorId>>,
+    power_failing: Mutex<HashSet<MonitorId>>,
+    power_unsupported: Mutex<HashSet<MonitorId>>,
+    reads_off: Mutex<HashSet<MonitorId>>,
 }
 
 impl MockBackend {
     pub fn new(monitors: Vec<MonitorInfo>) -> Arc<Self> {
+        let active = monitors.iter().map(|m| m.id.clone()).collect();
         Arc::new(Self {
+            power_writes: Mutex::new(Vec::new()),
+            active: Mutex::new(active),
+            power_failing: Mutex::new(HashSet::new()),
+            power_unsupported: Mutex::new(HashSet::new()),
+            reads_off: Mutex::new(HashSet::new()),
             discovered: Mutex::new(monitors),
             writes: Mutex::new(Vec::new()),
             contrast_writes: Mutex::new(Vec::new()),
@@ -65,6 +77,36 @@ impl MockBackend {
             .lock()
             .unwrap()
             .remove(&MonitorId::new(id).unwrap());
+    }
+
+    pub fn set_active(&self, ids: &[&str]) {
+        *self.active.lock().unwrap() = ids.iter().map(|id| MonitorId::new(*id).unwrap()).collect();
+    }
+
+    pub fn set_discovered(&self, monitors: Vec<MonitorInfo>) {
+        *self.discovered.lock().unwrap() = monitors;
+    }
+
+    pub fn fail_power(&self, id: &str, fail: bool) {
+        let id = MonitorId::new(id).unwrap();
+        let mut set = self.power_failing.lock().unwrap();
+        if fail {
+            set.insert(id);
+        } else {
+            set.remove(&id);
+        }
+    }
+
+    pub fn power_unsupported_on(&self, id: &str) {
+        self.power_unsupported.lock().unwrap().insert(MonitorId::new(id).unwrap());
+    }
+
+    pub fn reads_off_on(&self, id: &str) {
+        self.reads_off.lock().unwrap().insert(MonitorId::new(id).unwrap());
+    }
+
+    pub fn power_writes(&self) -> Vec<(MonitorId, bool)> {
+        self.power_writes.lock().unwrap().clone()
     }
 
     pub fn writes(&self) -> Vec<(MonitorId, u8)> {
@@ -103,6 +145,26 @@ impl DisplayBackend for MockBackend {
         }
         self.writes.lock().unwrap().push((id.clone(), level.value()));
         Ok(())
+    }
+
+    fn set_power(&self, id: &MonitorId, on: bool) -> Result<(), AppError> {
+        let monitor = id.to_string();
+        if self.power_unsupported.lock().unwrap().contains(id) {
+            return Err(AppError::PowerUnsupported { monitor });
+        }
+        if self.power_failing.lock().unwrap().contains(id) {
+            return Err(AppError::PowerSwitch { monitor, reason: "simulated DDC failure".into() });
+        }
+        self.power_writes.lock().unwrap().push((id.clone(), on));
+        Ok(())
+    }
+
+    fn reads_powered_off(&self, id: &MonitorId) -> bool {
+        self.reads_off.lock().unwrap().contains(id)
+    }
+
+    fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {
+        Ok(self.active.lock().unwrap().clone())
     }
 
     fn get_contrast(&self, id: &MonitorId) -> Result<Option<BrightnessLevel>, AppError> {

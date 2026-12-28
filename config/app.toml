@@ -36,6 +36,14 @@ max_schedules = 100
 # A GPU target opens a D3D device (~30 MB private, ~600 handles, kept while idle); software does not (Q44)
 gpu_rendering = false
 
+# Harici ekran güç anahtarı (DDC/CI 0xD6): açtıktan sonra bekleme/deneme ve simge dönüşümü (ms)
+# External display power switch: wait/attempts after switching on, and the icon morph (ms)
+[power]
+wake_delay_ms = 2000
+wake_attempts = 4
+morph_ms = 170
+morph_tick_ms = 15
+
 # Tekerlek parlaklık OSD'si: süreler ms, ölçüler DIP / Wheel brightness OSD: timings in ms, sizes in DIPs
 [osd]
 idle_ms = 1200

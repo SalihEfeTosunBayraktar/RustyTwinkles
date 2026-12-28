@@ -22,6 +22,8 @@ pub mod osd;
 pub mod osd_logic;
 pub mod osd_render;
 pub mod path_geometry;
+pub mod power_icon;
+pub mod power_morph;
 pub mod preset_icons;
 pub mod renderer;
 pub mod renderer_brushes;
@@ -43,6 +45,7 @@ pub mod window;
 pub mod window_actions;
 pub mod window_run;
 pub mod window_events;
+pub mod window_power;
 pub mod window_position;
 pub mod window_proc;
 pub mod window_tray;
@@ -67,6 +70,8 @@ mod focus_visible_tests;
 mod layout_tests;
 #[cfg(test)]
 mod osd_logic_tests;
+#[cfg(test)]
+mod power_ui_tests;
 #[cfg(test)]
 mod osd_render_tests;
 #[cfg(test)]

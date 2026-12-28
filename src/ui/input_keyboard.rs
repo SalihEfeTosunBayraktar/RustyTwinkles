@@ -71,6 +71,9 @@ fn handle_monitor_row_key(
 fn cycle_main_header_focus(ctx: &InputCtx<'_>, interaction: &mut UiInteraction) {
     let mut order = vec![HitTarget::LinkButton, HitTarget::RefreshButton, HitTarget::SettingsButton];
     for (idx, row) in ctx.layout.monitor_rows.iter().enumerate() {
+        if row.power_btn.is_some() {
+            order.push(HitTarget::MonitorPower(idx));
+        }
         if row.expand_btn.is_some() {
             order.push(HitTarget::MonitorExpand(idx));
         }

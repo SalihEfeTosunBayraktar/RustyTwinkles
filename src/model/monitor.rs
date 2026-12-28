@@ -53,6 +53,15 @@ pub enum MonitorStatus {
     Online,
     Recovering,
     Offline,
+    // Bu uygulamanın güç moduyla kapattığı ekran / Switched off by this app over DDC/CI power mode
+    PoweredOff,
+}
+
+impl MonitorStatus {
+    // Parlaklık/kontrast yazılabilir mi / Whether brightness or contrast may be written
+    pub fn accepts_writes(self) -> bool {
+        !matches!(self, Self::Offline | Self::PoweredOff)
+    }
 }
 
 // Geçersiz parlaklık değerlerinin donanım çağrılarına ulaşmasını engelleyen tür

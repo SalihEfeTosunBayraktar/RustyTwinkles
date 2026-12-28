@@ -1,20 +1,19 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::RwLock;
 
 use tracing::warn;
 
 use crate::backend::ddc_ci::{
-    probe_ddc_monitors, read_ddc_brightness, read_ddc_contrast, write_ddc_brightness,
-    write_ddc_contrast,
+    ddc_reads_off, probe_ddc_monitors, read_ddc_brightness, read_ddc_contrast, write_ddc_brightness,
+    write_ddc_contrast, write_ddc_power,
 };
 use crate::backend::ddc_helpers::MonitorRateLimiter;
 use crate::backend::display_config::query_active_displays;
 use crate::backend::instance_id::instance_ids_match;
 use crate::backend::lcd_ioctl::{read_lcd_brightness, write_lcd_brightness};
-use crate::backend::merge::{
-    internal_gdi_names, merge_discovered_monitors, DiscoveredMonitor, MonitorRoute,
-};
+use crate::backend::merge::{merge_discovered_monitors, DiscoveredMonitor, MonitorRoute};
 use crate::backend::merge_offline::keep_offline_monitors;
+use crate::backend::windows_power::{current_gdi_name, keep_switched_off, probe_skip_names};
 use crate::backend::wmi_brightness::{query_wmi_brightness, set_wmi_brightness};
 use crate::config::TimingConfig;
 use crate::model::{
@@ -29,6 +28,8 @@ pub struct WindowsDisplayBackend {
     limiter: MonitorRateLimiter,
     routes: RwLock<HashMap<MonitorId, MonitorRoute>>,
     last_known: RwLock<Vec<DiscoveredMonitor>>,
+    // Kapattığımız ekranlar; keşif onlara dokunmaz / Displays we switched off; discovery leaves them alone
+    off: RwLock<HashSet<MonitorId>>,
 }
 
 impl WindowsDisplayBackend {
@@ -39,6 +40,7 @@ impl WindowsDisplayBackend {
             limiter,
             routes: RwLock::new(HashMap::new()),
             last_known: RwLock::new(Vec::new()),
+            off: RwLock::new(HashSet::new()),
         }
     }
 
@@ -102,11 +104,13 @@ impl DisplayBackend for WindowsDisplayBackend {
             None
         };
 
-        let skip_gdi = internal_gdi_names(&targets);
+        let previous = self.last_known.read().map(|g| g.clone()).unwrap_or_default();
+        let off = self.off.read().map(|g| g.clone()).unwrap_or_default();
+        let skip_gdi = probe_skip_names(&targets, &previous, &off);
         let ddc_samples = probe_ddc_monitors(&skip_gdi, &self.timing, &self.limiter);
         let mut merged = merge_discovered_monitors(&targets, &wmi_samples, lcd_fallback, &ddc_samples);
-        let previous = self.last_known.read().map(|g| g.clone()).unwrap_or_default();
         keep_offline_monitors(&targets, &previous, &mut merged);
+        keep_switched_off(&previous, &off, &mut merged);
         self.store_last_known(&merged);
 
         let mut next_routes = HashMap::with_capacity(merged.len());
@@ -147,6 +151,38 @@ impl DisplayBackend for WindowsDisplayBackend {
                 write_ddc_brightness(&gdi_device_name, value, &self.timing, &self.limiter)
             }
         }
+    }
+
+    fn set_power(&self, id: &MonitorId, on: bool) -> Result<(), AppError> {
+        if !matches!(self.resolve_route(id)?, MonitorRoute::DdcCi { .. }) {
+            return Err(AppError::PowerUnsupported { monitor: id.to_string() });
+        }
+        let targets = query_active_displays()?;
+        let previous = self.last_known.read().map(|g| g.clone()).unwrap_or_default();
+        let gdi = current_gdi_name(id, &targets, &previous).ok_or_else(|| AppError::PowerSwitch {
+            monitor: id.to_string(),
+            reason: "Windows does not list the display".to_string(),
+        })?;
+        write_ddc_power(&gdi, on, &self.timing, &self.limiter)?;
+        if let Ok(mut off) = self.off.write() {
+            if on {
+                off.remove(id);
+            } else {
+                off.insert(id.clone());
+            }
+        }
+        Ok(())
+    }
+
+    fn reads_powered_off(&self, id: &MonitorId) -> bool {
+        match self.lookup_cached_route(id) {
+            Some(MonitorRoute::DdcCi { gdi_device_name }) => ddc_reads_off(&gdi_device_name, &self.limiter),
+            _ => false,
+        }
+    }
+
+    fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {
+        query_active_displays()?.into_iter().map(|t| MonitorId::new(t.normalized_id)).collect()
     }
 
     fn get_contrast(&self, id: &MonitorId) -> Result<Option<BrightnessLevel>, AppError> {

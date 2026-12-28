@@ -23,7 +23,7 @@ fn snapshot(location: Option<GeoPoint>) -> UiSnapshot {
         entry("b", (0, 0), 45, ScheduleTrigger::Sunset { offset_min: -15 }),
         entry("c", (23, 0), 20, ScheduleTrigger::Fixed),
     ];
-    UiSnapshot { monitors: Vec::new(), settings, loading: false, error: None }
+    UiSnapshot { monitors: Vec::new(), settings, loading: false, error: None, power: Default::default() }
 }
 
 // SETTINGS_EVIDENCE_DIR ayarlıysa zamanlama sayfası PNG'lerini yazar / Writes schedule page PNGs when SETTINGS_EVIDENCE_DIR is set

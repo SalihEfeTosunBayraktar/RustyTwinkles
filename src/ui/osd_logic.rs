@@ -1,7 +1,7 @@
 use windows::Win32::Foundation::RECT;
 
 use crate::config::{LocaleBundle, OsdConfig};
-use crate::model::MonitorInfo;
+use crate::model::{MonitorInfo, MonitorStatus};
 use crate::ui::layout::RectF;
 
 // Tam görünür OSD saydamlığı (BLENDFUNCTION.SourceConstantAlpha) / Fully visible OSD alpha
@@ -85,11 +85,12 @@ fn snapshot_value(monitors: &[MonitorInfo], target: Option<usize>) -> u8 {
     if let Some(mon) = target.and_then(|idx| monitors.get(idx)) {
         return mon.brightness.value();
     }
-    if monitors.is_empty() {
+    // Kapalı ekranlar ortalamaya girmez / Switched-off displays stay out of the average
+    let on: Vec<u32> = monitors.iter().filter(|m| m.status != MonitorStatus::PoweredOff).map(|m| u32::from(m.brightness.value())).collect();
+    if on.is_empty() {
         return 0;
     }
-    let sum: u32 = monitors.iter().map(|m| u32::from(m.brightness.value())).sum();
-    ((sum as f32) / monitors.len() as f32).round() as u8
+    ((on.iter().sum::<u32>() as f32) / on.len() as f32).round() as u8
 }
 
 // Tekerlek adımı sonrası gösterilecek içeriği hesaplar; aynı hedefte süren OSD kendi değerinden devam eder

@@ -21,6 +21,7 @@ pub struct UiSnapshot {
     pub loading: bool,
     // Paylaşımlı hata; metin gösterimde yerelleştirilir / Shared error; localized only when rendered
     pub error: Option<Arc<AppError>>,
+    pub power: crate::model::PowerView,
 }
 
 impl UiSnapshot {
@@ -30,6 +31,7 @@ impl UiSnapshot {
             settings,
             loading: true,
             error: None,
+            power: Default::default(),
         }
     }
 }
@@ -59,6 +61,8 @@ pub enum UiCommand {
         id: MonitorId,
         delta: i16,
     },
+    // Harici ekranın güç anahtarı (simgeye tıklama) / Power switch of an external display (click on its icon)
+    SetPower { id: MonitorId, on: bool },
     ToggleLinked(bool),
     SetAutostart(bool),
     SetTheme(ThemeMode),
@@ -85,6 +89,8 @@ pub enum HitTarget {
     LinkButton,
     RefreshButton,
     SettingsButton,
+    // Güç anahtarı olan satır simgesi / Row icon that acts as the power switch
+    MonitorPower(usize),
     MonitorSlider(usize),
     MonitorExpand(usize),
     MonitorContrastSlider(usize),
@@ -112,6 +118,7 @@ pub struct UiInteraction {
     // Ön ayar şeridi kaydırması ve basılı etkileşimi / Preset strip scroll offset and the active press
     pub strip_scroll: f32,
     pub strip_press: Option<crate::ui::input_strip::StripPress>,
+    pub power_morphs: crate::ui::power_morph::PowerMorphs,
 }
 
 impl Default for UiInteraction {
@@ -131,6 +138,7 @@ impl Default for UiInteraction {
             tracking_mouse_leave: false,
             strip_scroll: 0.0,
             strip_press: None,
+            power_morphs: Default::default(),
         }
     }
 }

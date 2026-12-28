@@ -1,14 +1,17 @@
 use crate::model::{AppError, MonitorInfo, MonitorStatus};
-use crate::ui::d2d_helpers::{draw_rounded_rect, draw_text, fill_circle, fill_rounded_rect};
+use crate::ui::d2d_helpers::{create_brush, draw_rounded_rect, draw_text, fill_circle, fill_rounded_rect};
 use crate::ui::icons::{
     draw_chevron, draw_gear, draw_laptop, draw_link, draw_monitor, draw_refresh,
 };
+use crate::ui::power_icon::{draw_power_icon, PowerIconBrushes};
 use crate::ui::layout::{brightness_to_x, ContrastRowLayout, MonitorRowLayout, RectF};
 use crate::ui::renderer::RenderCtx;
 use crate::ui::state::HitTarget;
 
 const BUTTON_RADIUS: f32 = 6.0;
 const STATUS_DOT_RADIUS: f32 = 3.5;
+// Kapalı ekranın değer sütunu / Value column of a switched-off display
+const NO_VALUE: &str = "–";
 
 pub fn draw_header(ctx: &RenderCtx<'_>) {
     let b = ctx.brushes;
@@ -94,9 +97,10 @@ pub fn draw_monitor_row(
     }
     let value = ctx.interaction.display_brightness(monitor);
     draw_monitor_header(ctx, idx, row, monitor, value);
-    draw_slider_track(ctx, row.slider_track, value);
+    let off = monitor.status == MonitorStatus::PoweredOff;
+    draw_slider_track(ctx, row.slider_track, (!off).then_some(value));
     if let (Some(c_row), Some(c_val)) = (&row.contrast, ctx.interaction.display_contrast(monitor)) {
-        draw_contrast_subrow(ctx, idx, c_row, c_val);
+        draw_contrast_subrow(ctx, idx, c_row, (!off).then_some(c_val));
     }
 }
 
@@ -109,7 +113,11 @@ fn draw_monitor_header(
 ) {
     let b = ctx.brushes;
     let icon_fmt = &ctx.formats.icon;
-    if monitor.is_internal {
+    let off = monitor.status == MonitorStatus::PoweredOff;
+    let text = if off { &b.text_sec } else { &b.text_pri };
+    if let Some(area) = row.power_btn {
+        draw_power_switch(ctx, idx, area, monitor);
+    } else if monitor.is_internal {
         draw_laptop(ctx.rt, icon_fmt, row.icon_rect, &b.text_pri);
     } else {
         draw_monitor(ctx.rt, icon_fmt, row.icon_rect, &b.text_pri);
@@ -120,13 +128,15 @@ fn draw_monitor_header(
         MonitorStatus::Online => monitor.name.clone(),
         MonitorStatus::Recovering => format!("{} · {}", monitor.name, ctx.locale.status.monitor_recovering),
         MonitorStatus::Offline => format!("{} · {}", monitor.name, ctx.locale.status.monitor_offline),
+        MonitorStatus::PoweredOff => format!("{} · {}", monitor.name, ctx.locale.status.monitor_off),
     };
-    draw_text(ctx.rt, &name_text, &ctx.formats.body_left, row.name_rect, &b.text_pri);
-    if monitor.status != MonitorStatus::Online {
+    draw_text(ctx.rt, &name_text, &ctx.formats.body_left, row.name_rect, text);
+    if matches!(monitor.status, MonitorStatus::Recovering | MonitorStatus::Offline) {
         let dot_b = if monitor.status == MonitorStatus::Recovering { &b.recovering } else { &b.offline };
         fill_circle(ctx.rt, row.value_rect.left - 6.0, row.name_rect.center_y(), STATUS_DOT_RADIUS, dot_b);
     }
-    draw_text(ctx.rt, &value.to_string(), &ctx.formats.value_right, row.value_rect, &b.text_pri);
+    let value_text = if off { NO_VALUE.to_string() } else { value.to_string() };
+    draw_text(ctx.rt, &value_text, &ctx.formats.value_right, row.value_rect, text);
     if let Some(expand_rect) = row.expand_btn {
         let expanded = ctx.interaction.expanded_monitors.contains(&monitor.id);
         draw_header_btn(ctx, expand_rect, HitTarget::MonitorExpand(idx), expanded);
@@ -134,11 +144,34 @@ fn draw_monitor_header(
     }
 }
 
+// Simge anahtardır: üzerine gelince yuvarlak zemin, kapatılamayan son ekranda zemin yoktur
+// The icon is the switch: a round background on hover, none on the last display that cannot be switched off
+fn draw_power_switch(ctx: &RenderCtx<'_>, idx: usize, area: RectF, monitor: &MonitorInfo) {
+    let b = ctx.brushes;
+    let target = HitTarget::MonitorPower(idx);
+    let off = monitor.status == MonitorStatus::PoweredOff;
+    let clickable = off || !ctx.snapshot.power.blocked.contains(&monitor.id);
+    let hovered = clickable && ctx.interaction.hovered == Some(target);
+    let radius = area.width() * 0.5;
+    if hovered {
+        fill_rounded_rect(ctx.rt, area, radius, &b.elevated);
+        draw_rounded_rect(ctx.rt, area, radius, 1.0, &b.border);
+    }
+    if ctx.interaction.ring_target(target) {
+        draw_rounded_rect(ctx.rt, area, radius, 1.6, &b.focus);
+    }
+    let progress = ctx.interaction.power_morphs.progress(&monitor.id).unwrap_or(f32::from(u8::from(off)));
+    let Ok(surface) = create_brush(ctx.rt, b.surface) else { return };
+    let background = if hovered { &b.elevated } else { &surface };
+    let brushes = PowerIconBrushes { on: &b.text_pri, off: &b.text_sec, background };
+    draw_power_icon(ctx.rt, (area.center_x(), area.center_y()), progress, &brushes);
+}
+
 fn draw_contrast_subrow(
     ctx: &RenderCtx<'_>,
     idx: usize,
     sub: &ContrastRowLayout,
-    value: u8,
+    value: Option<u8>,
 ) {
     let focused = ctx.interaction.ring_target(HitTarget::MonitorContrastSlider(idx));
     if focused {
@@ -146,16 +179,21 @@ fn draw_contrast_subrow(
         draw_rounded_rect(ctx.rt, ring, BUTTON_RADIUS, 1.4, &ctx.brushes.focus);
     }
     draw_text(ctx.rt, &ctx.locale.flyout.contrast_label, &ctx.formats.caption_left, sub.label_rect, &ctx.brushes.text_sec);
-    draw_text(ctx.rt, &value.to_string(), &ctx.formats.value_right, sub.value_rect, &ctx.brushes.text_pri);
+    let value_text = value.map_or_else(|| NO_VALUE.to_string(), |v| v.to_string());
+    let brush = if value.is_some() { &ctx.brushes.text_pri } else { &ctx.brushes.text_sec };
+    draw_text(ctx.rt, &value_text, &ctx.formats.value_right, sub.value_rect, brush);
     draw_slider_track(ctx, sub.slider_track, value);
 }
 
-fn draw_slider_track(ctx: &RenderCtx<'_>, track: RectF, value: u8) {
+// Değer yoksa (ekran kapalı) yalnız boş ray çizilir: dolgu ve tutamaç yok
+// Without a value (display off) only the empty track is drawn: no fill, no thumb
+fn draw_slider_track(ctx: &RenderCtx<'_>, track: RectF, value: Option<u8>) {
     let b = ctx.brushes;
     let track_h = ctx.theme.slider.track_height;
     let track_r = track_h * 0.5;
     let track_rect = RectF::from_xywh(track.left, track.center_y() - track_r, track.width(), track_h);
     fill_rounded_rect(ctx.rt, track_rect, track_r, &b.track);
+    let Some(value) = value else { return };
 
     let thumb_x = brightness_to_x(
         track_rect,

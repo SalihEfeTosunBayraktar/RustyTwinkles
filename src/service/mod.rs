@@ -2,6 +2,7 @@ pub mod autostart;
 mod autostart_command;
 pub mod brightness_coordinator;
 mod coordinator_overrides;
+mod coordinator_power;
 mod coordinator_presets;
 mod coordinator_profiles;
 mod coordinator_ramp;
@@ -16,6 +17,8 @@ pub mod settings_store;
 pub mod solar;
 pub mod solar_entry;
 
+#[cfg(test)]
+mod coordinator_power_tests;
 #[cfg(test)]
 mod coordinator_presets_tests;
 #[cfg(test)]

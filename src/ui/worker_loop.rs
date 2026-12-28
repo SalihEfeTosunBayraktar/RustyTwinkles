@@ -100,6 +100,9 @@ fn poll_periodic_tasks(
         let err = coordinator.refresh_monitors().err().map(Arc::new);
         publish(snapshot, coordinator, false, err, notifier);
     }
+    if let Some(result) = coordinator.tick_power(Instant::now()) {
+        publish(snapshot, coordinator, false, result.err().map(Arc::new), notifier);
+    }
     if poll.transitions.poll(coordinator) {
         publish(snapshot, coordinator, false, None, notifier);
     }
@@ -164,6 +167,7 @@ fn publish(
         guard.settings = coordinator.settings().clone();
         guard.loading = loading;
         guard.error = error;
+        guard.power = coordinator.power_view();
     }
     notifier.notify();
 }

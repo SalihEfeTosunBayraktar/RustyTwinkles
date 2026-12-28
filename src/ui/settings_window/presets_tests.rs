@@ -43,7 +43,7 @@ pub(super) fn snapshot(presets: usize) -> UiSnapshot {
             Preset { id: format!("p{i}"), name: format!("Preset {i}"), icon: "sun".into(), color: "sage".into(), levels }
         })
         .collect();
-    UiSnapshot { monitors: live, settings, loading: false, error: None }
+    UiSnapshot { monitors: live, settings, loading: false, error: None, power: Default::default() }
 }
 
 pub(super) fn env<'a>(bundle: &'a ConfigBundle, snap: &'a UiSnapshot) -> Env<'a> {

@@ -13,6 +13,9 @@ pub fn localized_error<'a>(err: &AppError, status: &'a StatusStrings) -> &'a str
         AppError::Registry(_) => &status.error_registry,
         AppError::Storage(_) => &status.error_storage,
         AppError::Ui(_) => &status.error_ui,
+        AppError::PowerSwitch { .. } => &status.error_power,
+        AppError::PowerUnsupported { .. } => &status.error_power_unsupported,
+        AppError::LastDisplay { .. } => &status.error_last_display,
     }
 }
 
@@ -34,6 +37,9 @@ mod tests {
             AppError::Registry("x".into()),
             AppError::Storage("x".into()),
             AppError::Ui("x".into()),
+            AppError::PowerSwitch { monitor: "m".into(), reason: "r".into() },
+            AppError::PowerUnsupported { monitor: "m".into() },
+            AppError::LastDisplay { monitor: "m".into() },
         ];
         for lang in [Language::En, Language::Tr] {
             let status = &bundle.locales.for_language(lang).status;

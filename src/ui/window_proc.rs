@@ -4,7 +4,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::{BeginPaint, EndPaint, ScreenToClient, PAINTSTRUCT};
 use windows::Win32::UI::WindowsAndMessaging::{
     DefWindowProcW, GetWindowLongPtrW, PostQuitMessage, GWLP_USERDATA, WA_INACTIVE, WM_ACTIVATE, WM_CAPTURECHANGED,
-    WM_COMMAND, WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_COMMAND, WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENDSESSION, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
     WM_MOUSEWHEEL, WM_PAINT, WM_SETTINGCHANGE, WM_TIMER,
 };
 
@@ -23,6 +23,7 @@ use crate::ui::window::{DeferredWinAction, FlyoutApp};
 use crate::ui::window_events::{handle_display_change, handle_dpi_changed, handle_mouse_leave, handle_setting_change};
 use crate::ui::window_tray::{handle_osd_timer, handle_tray_command, handle_tray_msg, handle_tray_wheel};
 use crate::ui::window_actions::{execute_deferred_action, invalidate_hwnd};
+use crate::ui::window_power::{handle_power_morph_timer, POWER_MORPH_TIMER_ID};
 use crate::ui::window_win32::{px_to_dip, track_mouse_leave, window_dpi};
 use crate::ui::worker::WM_APP_STATE_UPDATED;
 
@@ -106,6 +107,13 @@ fn dispatch_app_message(
             DeferredWinAction::None
         }
         WM_COMMAND => handle_tray_command(&mut app, wparam.0 & 0xFFFF),
+        WM_TIMER if wparam.0 == POWER_MORPH_TIMER_ID => handle_power_morph_timer(&mut app),
+        // Oturum kapanırken mesaj döngüsü bitmez: kapatılan ekranlar burada geri açılır
+        // The message loop does not end at sign-out, so switched-off displays are restored here
+        WM_ENDSESSION if wparam.0 != 0 => {
+            app.worker.shutdown();
+            DeferredWinAction::None
+        }
         WM_TIMER if wparam.0 == OSD_TIMER_ID => handle_osd_timer(&mut app),
         WM_TIMER if wparam.0 == TRAY_RETRY_TIMER_ID => {
             handle_tray_retry_timer(&mut app);

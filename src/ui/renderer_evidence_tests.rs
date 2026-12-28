@@ -48,6 +48,7 @@ fn snapshot() -> UiSnapshot {
         settings: UserSettings::with_defaults(ThemeMode::System, Language::En),
         loading: false,
         error: None,
+        power: Default::default(),
     }
 }
 

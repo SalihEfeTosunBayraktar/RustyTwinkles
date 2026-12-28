@@ -53,7 +53,7 @@ unsafe extern "system" fn def_proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRE
 }
 
 fn snapshot() -> UiSnapshot {
-    UiSnapshot { monitors: Vec::new(), settings: UserSettings::with_defaults(ThemeMode::Dark, Language::En), loading: false, error: None }
+    UiSnapshot { monitors: Vec::new(), settings: UserSettings::with_defaults(ThemeMode::Dark, Language::En), loading: false, error: None, power: Default::default() }
 }
 
 fn draw_flyout(r: &mut FlyoutRenderer, hwnd: HWND, b: &ConfigBundle, snap: &UiSnapshot) {

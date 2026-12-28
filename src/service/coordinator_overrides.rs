@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use tracing::warn;
 
-use crate::model::{AppError, BrightnessLevel, MonitorId, MonitorStatus};
+use crate::model::{AppError, BrightnessLevel, MonitorId};
 use crate::service::brightness_coordinator::BrightnessCoordinator;
 use crate::service::override_stack::{Levels, OverrideOwner};
 
@@ -32,7 +32,7 @@ impl BrightnessCoordinator {
         let mut saved: Levels = self
             .monitors
             .iter()
-            .filter(|m| m.status != MonitorStatus::Offline)
+            .filter(|m| m.status.accepts_writes())
             .map(|m| (m.id.clone(), m.brightness.value()))
             .collect();
         if let Some(ramp) = &self.ramp {
@@ -50,7 +50,8 @@ impl BrightnessCoordinator {
         }
         let Some(saved) = self.overrides.pop(owner) else { return Ok(true) };
         let (min, max) = (self.config.brightness.min_brightness, self.config.brightness.max_brightness);
-        let targets = saved.into_iter().map(|(id, v)| (id, BrightnessLevel::clamped(v, min, max))).collect();
+        let targets: Vec<_> = saved.into_iter().map(|(id, v)| (id, BrightnessLevel::clamped(v, min, max))).collect();
+        self.remember_for_wake(&targets);
         self.start_ramp_to(targets, ramp, now).map(|()| true)
     }
 

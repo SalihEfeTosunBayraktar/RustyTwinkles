@@ -21,6 +21,7 @@ use crate::ui::tray::TrayIcon;
 use crate::ui::tray_presets::MenuPreset;
 use crate::ui::tray_wheel::TrayWheelHook;
 use crate::ui::window_tray::sync_tray_tooltip;
+use crate::ui::window_power::{stop_timer, sync_power_morphs};
 use crate::ui::window_win32::{apply_dwm_dark_mode, window_dpi};
 use crate::ui::worker::WorkerHandle;
 
@@ -114,6 +115,8 @@ impl FlyoutApp {
         self.interaction.hovered = None;
         self.interaction.tracking_mouse_leave = false;
         self.interaction.reset_focus();
+        self.interaction.power_morphs.settle();
+        stop_timer(self.hwnd);
         DeferredWinAction::HideFlyout
     }
 
@@ -205,6 +208,7 @@ impl FlyoutApp {
         let (layout, snap) = self.current_layout();
         self.sync_fallback_language(snap.settings.language);
         sync_tray_tooltip(self, &snap);
+        sync_power_morphs(self, &snap.monitors);
         self.sync_dwm_dark(resolve_theme(snap.settings.theme, self.apps_light).is_dark());
         if let Some(settings) = self.settings_window {
             // SAFETY: Posts to our own settings window; a closed one just drops the message.

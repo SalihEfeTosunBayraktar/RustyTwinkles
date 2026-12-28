@@ -34,7 +34,7 @@ impl BrightnessCoordinator {
             .monitors
             .iter()
             .enumerate()
-            .filter(|(_, monitor)| monitor.status != MonitorStatus::Offline)
+            .filter(|(_, monitor)| monitor.status.accepts_writes())
             .map(|(idx, monitor)| (idx, compute_target(monitor, &self.settings.per_monitor_offsets)))
             .collect();
 
@@ -60,11 +60,17 @@ impl BrightnessCoordinator {
         level: BrightnessLevel,
     ) -> Result<(), AppError> {
         let id = self.monitors[idx].id.clone();
+        // Kapalı ekrana yazım onu uyandırabilir: her yazım yolu buradan geçer
+        // A write can wake a switched-off monitor; every brightness path ends here
+        if self.is_powered_off(&id) {
+            return Ok(());
+        }
         match self.backend.set_brightness(&id, level) {
             Ok(()) => {
                 debug!(monitor = %id, value = level.value(), "monitor brightness written");
                 self.monitors[idx].brightness = level;
                 self.monitors[idx].status = MonitorStatus::Online;
+                self.note_written(&id);
                 Ok(())
             }
             Err(err) => {

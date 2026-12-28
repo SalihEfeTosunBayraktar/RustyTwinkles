@@ -26,7 +26,12 @@ pub struct Pixels {
 // size_dip boyutunda opak bir hedef kurar, draw'ı BeginDraw/EndDraw içinde çalıştırır
 // Builds an opaque target of size_dip and runs `draw` between BeginDraw and EndDraw
 pub fn render_offscreen(size_dip: (f32, f32), draw: impl FnOnce(&ID2D1RenderTarget, &IDWriteFactory)) -> Pixels {
-    let (w, h) = ((size_dip.0 * EVIDENCE_DPI / 96.0) as i32, (size_dip.1 * EVIDENCE_DPI / 96.0) as i32);
+    render_offscreen_at(EVIDENCE_DPI, size_dip, draw)
+}
+
+// Belirli ölçekte çizim (96 = %100) / Draws at a given scale (96 = 100 %)
+pub fn render_offscreen_at(dpi: f32, size_dip: (f32, f32), draw: impl FnOnce(&ID2D1RenderTarget, &IDWriteFactory)) -> Pixels {
+    let (w, h) = ((size_dip.0 * dpi / 96.0) as i32, (size_dip.1 * dpi / 96.0) as i32);
     let bitmap = OsdBitmap::create(w, h).unwrap();
     let d2d: ID2D1Factory = unsafe { D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None) }.unwrap();
     let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
@@ -37,7 +42,7 @@ pub fn render_offscreen(size_dip: (f32, f32), draw: impl FnOnce(&ID2D1RenderTarg
     let dc = unsafe { d2d.CreateDCRenderTarget(&props) }.unwrap();
     unsafe {
         dc.BindDC(bitmap.hdc(), &RECT { left: 0, top: 0, right: w, bottom: h }).unwrap();
-        dc.SetDpi(EVIDENCE_DPI, EVIDENCE_DPI);
+        dc.SetDpi(dpi, dpi);
     }
     let rt: ID2D1RenderTarget = windows::core::Interface::cast(&dc).unwrap();
     unsafe { rt.BeginDraw() };

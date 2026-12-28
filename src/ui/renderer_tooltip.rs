@@ -1,3 +1,4 @@
+use crate::model::MonitorStatus;
 use crate::ui::d2d_helpers::{
     draw_rounded_rect, draw_text, fill_rounded_rect, measure_text_width,
 };
@@ -51,6 +52,19 @@ fn resolve_tooltip<'a>(ctx: &'a RenderCtx<'_>) -> Option<(RectF, &'a str)> {
         }
         HitTarget::SettingsButton => {
             Some((ctx.layout.header.settings_btn?, ctx.locale.flyout.settings_tooltip.as_str()))
+        }
+        HitTarget::MonitorPower(idx) => {
+            let rect = ctx.layout.monitor_rows.get(idx)?.power_btn?;
+            let mon = ctx.snapshot.monitors.get(idx)?;
+            let flyout = &ctx.locale.flyout;
+            let text = if mon.status == MonitorStatus::PoweredOff {
+                &flyout.power_on_tooltip
+            } else if ctx.snapshot.power.blocked.contains(&mon.id) {
+                &flyout.power_last_tooltip
+            } else {
+                &flyout.power_off_tooltip
+            };
+            Some((rect, text.as_str()))
         }
         HitTarget::MonitorExpand(idx) => {
             let rect = ctx.layout.monitor_rows.get(idx)?.expand_btn?;

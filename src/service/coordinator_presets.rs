@@ -41,6 +41,9 @@ impl BrightnessCoordinator {
 
     fn write_contrast(&mut self, idx: usize, contrast: BrightnessLevel) -> Result<(), AppError> {
         let id = self.monitors[idx].id.clone();
+        if self.is_powered_off(&id) {
+            return Ok(());
+        }
         let level = self.clamp_to_config(contrast);
         self.backend.set_contrast(&id, level).map(|()| self.monitors[idx].contrast = Some(level)).inspect_err(|err| {
             warn!(monitor = %id, error = %err, "preset contrast write failed");

@@ -8,6 +8,7 @@ use crate::model::{
 };
 use crate::ports::{AutostartGateway, DisplayBackend, SettingsRepository};
 use crate::service::coordinator_settings::repair_autostart;
+use crate::service::coordinator_power::PowerState;
 use crate::service::coordinator_profiles::ProfileState;
 use crate::service::override_stack::OverrideStack;
 use crate::service::ramp::Ramp;
@@ -27,6 +28,8 @@ pub struct BrightnessCoordinator {
     pub(super) overrides: OverrideStack,
     // Uygulama profili durumu (Q25) / App profile state (Q25)
     pub(super) profiles: ProfileState,
+    // Kapatılan ekranlar (Q53) / Switched-off displays (Q53)
+    pub(super) power: PowerState,
 }
 
 impl BrightnessCoordinator {
@@ -60,6 +63,7 @@ impl BrightnessCoordinator {
             ramp: None,
             overrides: OverrideStack::default(),
             profiles: ProfileState::default(),
+            power: PowerState::default(),
         })
     }
 
@@ -80,6 +84,7 @@ impl BrightnessCoordinator {
     pub fn refresh_monitors(&mut self) -> Result<&[MonitorInfo], AppError> {
         let discovered = self.backend.discover_monitors()?;
         self.monitors = discovered;
+        self.after_discovery();
         Ok(&self.monitors)
     }
 
@@ -108,6 +113,9 @@ impl BrightnessCoordinator {
     ) -> Result<(), AppError> {
         let clamped = self.clamp_to_config(target);
         let idx = self.find_monitor_idx(id)?;
+        if self.is_powered_off(id) {
+            return Ok(());
+        }
         match self.backend.set_contrast(id, clamped) {
             Ok(()) => {
                 debug!(monitor = %id, value = clamped.value(), "monitor contrast written");

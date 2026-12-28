@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::model::preset::apply_plan;
-use crate::model::{BrightnessLevel, MonitorId, MonitorInfo, MonitorStatus, Preset};
+use crate::model::{BrightnessLevel, MonitorId, MonitorInfo, Preset};
 
 // Kuralın uygulayacağı şey: bir ön ayar ya da tek bir parlaklık yüzdesi
 // What a rule applies: a preset or one fixed brightness percentage
@@ -104,7 +104,7 @@ pub fn profile_targets(target: &ProfileTarget, presets: &[Preset], monitors: &[M
     match target {
         ProfileTarget::Brightness(value) => monitors
             .iter()
-            .filter(|m| m.status != MonitorStatus::Offline)
+            .filter(|m| m.status.accepts_writes())
             .map(|m| (m.id.clone(), BrightnessLevel::clamped(*value, 0, 100)))
             .collect(),
         ProfileTarget::Preset(id) => presets

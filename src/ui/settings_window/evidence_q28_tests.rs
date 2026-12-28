@@ -22,7 +22,7 @@ fn snapshot(on: bool) -> UiSnapshot {
         trigger,
     };
     settings.schedules = vec![entry("a", 0, 85, ScheduleTrigger::Sunrise { offset_min: 30 }), entry("b", 23, 20, ScheduleTrigger::Fixed)];
-    UiSnapshot { monitors: Vec::new(), settings, loading: false, error: None }
+    UiSnapshot { monitors: Vec::new(), settings, loading: false, error: None, power: Default::default() }
 }
 
 // SETTINGS_EVIDENCE_DIR ayarlıysa ana anahtarın açık/kapalı sayfa PNG'lerini yazar / Writes master switch on/off page PNGs when SETTINGS_EVIDENCE_DIR is set

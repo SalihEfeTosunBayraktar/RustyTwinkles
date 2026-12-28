@@ -1,5 +1,5 @@
 use super::*;
-use crate::model::{MonitorBackend, PresetLevel};
+use crate::model::{MonitorBackend, MonitorStatus, PresetLevel};
 
 fn rule(id: &str, exe: &str) -> AppProfile {
     AppProfile { id: id.into(), exe: exe.into(), target: ProfileTarget::Brightness(20), fullscreen_only: false, enabled: true, path: None, name: None }

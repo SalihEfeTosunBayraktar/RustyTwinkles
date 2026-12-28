@@ -35,6 +35,10 @@ pub struct FlyoutStrings {
     pub settings_tooltip: String,
     pub percent_suffix: String,
     pub contrast_label: String,
+    // Güç anahtarı simgesinin ipuçları / Tooltips of the power switch icon
+    pub power_off_tooltip: String,
+    pub power_on_tooltip: String,
+    pub power_last_tooltip: String,
 }
 
 // Ayarlar görünümü metinleri / Settings view strings
@@ -147,6 +151,7 @@ pub struct StatusStrings {
     pub monitor_online: String,
     pub monitor_recovering: String,
     pub monitor_offline: String,
+    pub monitor_off: String,
     pub backend_wmi: String,
     pub backend_ddcci: String,
     pub internal_display: String,
@@ -159,6 +164,9 @@ pub struct StatusStrings {
     pub error_registry: String,
     pub error_storage: String,
     pub error_ui: String,
+    pub error_power: String,
+    pub error_power_unsupported: String,
+    pub error_last_display: String,
 }
 
 // Tek bir dil için tam metin paketi / Complete localized string bundle for one language

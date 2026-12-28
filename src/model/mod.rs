@@ -1,5 +1,6 @@
 pub mod error;
 pub mod monitor;
+pub mod power;
 pub mod app_profile;
 pub mod running_app;
 pub mod app_pick;
@@ -22,3 +23,4 @@ pub use preset::{Preset, PresetCommand, PresetLevel};
 pub use idle_settings::{IdleDimMode, IdleSettings};
 pub use schedule_trigger::{GeoPoint, ScheduleTrigger};
 pub use settings::{Language, ScheduleEntry, ThemeMode, UserSettings, WindowBounds};
+pub use power::PowerView;

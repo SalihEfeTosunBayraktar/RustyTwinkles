@@ -42,6 +42,7 @@ pub(super) fn sample_snapshot(monitor_count: usize) -> UiSnapshot {
         settings: UserSettings::with_defaults(ThemeMode::System, Language::Tr),
         loading: false,
         error: None,
+        power: Default::default(),
     }
 }
 

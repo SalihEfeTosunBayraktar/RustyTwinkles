@@ -1,5 +1,5 @@
 use super::*;
-use crate::model::MonitorBackend;
+use crate::model::{MonitorBackend, MonitorStatus};
 
 fn monitor(id: &str, level: u8, contrast: Option<u8>, status: MonitorStatus) -> MonitorInfo {
     MonitorInfo {

@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use tracing::warn;
 
-use crate::model::{BrightnessLevel, MonitorStatus};
+use crate::model::BrightnessLevel;
 use crate::ports::ActivityProbe;
 use crate::service::brightness_coordinator::BrightnessCoordinator;
 use crate::service::idle_logic::{decide, dim_level, resolve, IdleAction};
@@ -50,7 +50,7 @@ fn start_dim(coordinator: &mut BrightnessCoordinator, p: &crate::service::idle_l
     let targets: Vec<_> = coordinator
         .monitors()
         .iter()
-        .filter(|m| m.status != MonitorStatus::Offline)
+        .filter(|m| m.status.accepts_writes())
         .map(|m| (m.id.clone(), BrightnessLevel::clamped(dim_level(m.brightness.value(), p.mode, p.level, floor), min, max)))
         .collect();
     if let Err(err) = coordinator.enter_override(OverrideOwner::IdleDim, targets, p.ramp, now) {

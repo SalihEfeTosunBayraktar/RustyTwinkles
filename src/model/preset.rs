@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::model::{BrightnessLevel, MonitorId, MonitorInfo, MonitorStatus};
+use crate::model::{BrightnessLevel, MonitorId, MonitorInfo};
 
 // Bir monitörün ön ayardaki değerleri / One monitor's stored values inside a preset
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -54,7 +54,7 @@ pub enum PresetCommand {
 pub fn capture_levels(monitors: &[MonitorInfo]) -> BTreeMap<MonitorId, PresetLevel> {
     monitors
         .iter()
-        .filter(|m| m.status != MonitorStatus::Offline)
+        .filter(|m| m.status.accepts_writes())
         .map(|m| (m.id.clone(), PresetLevel { brightness: m.brightness, contrast: m.contrast }))
         .collect()
 }
@@ -67,7 +67,7 @@ pub fn apply_plan<'a>(preset: &'a Preset, monitors: &[MonitorInfo]) -> Vec<Prese
         .iter()
         .filter_map(|(id, level)| {
             let monitor = monitors.iter().find(|m| &m.id == id)?;
-            (monitor.status != MonitorStatus::Offline).then_some(PresetStep {
+            monitor.status.accepts_writes().then_some(PresetStep {
                 id,
                 brightness: level.brightness,
                 contrast: monitor.contrast.and(level.contrast),

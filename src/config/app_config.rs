@@ -84,6 +84,8 @@ pub struct AppConfig {
     pub timing: TimingConfig,
     pub ui: UiConfig,
     #[serde(default)]
+    pub power: crate::config::PowerConfig,
+    #[serde(default)]
     pub osd: OsdConfig,
     #[serde(default)]
     pub shell: ShellConfig,

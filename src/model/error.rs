@@ -18,6 +18,15 @@ pub enum AppError {
     #[error("brightness value {value} out of allowed range {min}..={max}")]
     InvalidBrightness { value: u8, min: u8, max: u8 },
 
+    #[error("power switch failed for '{monitor}': {reason}")]
+    PowerSwitch { monitor: String, reason: String },
+
+    #[error("'{monitor}' does not support power switching")]
+    PowerUnsupported { monitor: String },
+
+    #[error("'{monitor}' is the only display that is on")]
+    LastDisplay { monitor: String },
+
     #[error("registry operation failed: {0}")]
     Registry(String),
 

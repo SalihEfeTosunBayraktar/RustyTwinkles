@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crate::config::UiConfig;
-use crate::model::MonitorId;
+use crate::model::{MonitorBackend, MonitorId, MonitorInfo, PowerView};
 use crate::ui::geometry::RectF;
 use crate::ui::layout::{FlyoutLayout, HeaderLayout};
 use crate::ui::state::{HitTarget, UiSnapshot};
@@ -14,6 +14,8 @@ const VALUE_COL_WIDTH: f32 = 38.0;
 const ICON_COL_WIDTH: f32 = 22.0;
 const EXPAND_BTN_SIZE: f32 = 22.0;
 const CONTRAST_SUBROW_HEIGHT: f32 = 46.0;
+// Güç anahtarı alanı başlık düğmeleri kadardır; ada ve kaydırıcıya taşmaz / The power switch area matches the header buttons and stays clear of the name and slider
+const POWER_BTN_SIZE: f32 = 30.0;
 
 #[derive(Debug, Clone)]
 pub struct ContrastRowLayout {
@@ -31,6 +33,8 @@ pub struct MonitorRowLayout {
     pub name_rect: RectF,
     pub value_rect: RectF,
     pub expand_btn: Option<RectF>,
+    // Simgenin anahtar olduğu satırlarda tıklama alanı / Click area on rows whose icon is the power switch
+    pub power_btn: Option<RectF>,
     pub slider_track: RectF,
     pub slider_hit: RectF,
     pub contrast: Option<ContrastRowLayout>,
@@ -58,7 +62,9 @@ pub fn build_main_layout(
         let has_contrast = mon.contrast.is_some();
         let is_expanded = has_contrast && expanded.contains(&mon.id);
         let row_h = base_h + if is_expanded { CONTRAST_SUBROW_HEIGHT } else { 0.0 };
-        rows.push(build_monitor_row(RectF::from_xywh(pad, y, content_w, row_h), base_h, content_w, has_contrast, is_expanded));
+        let mut row = build_monitor_row(RectF::from_xywh(pad, y, content_w, row_h), base_h, content_w, has_contrast, is_expanded);
+        row.power_btn = has_power_switch(mon, &snapshot.power).then(|| power_button(row.icon_rect));
+        rows.push(row);
         y += row_h + 6.0;
     }
 
@@ -72,6 +78,16 @@ pub fn build_main_layout(
         empty_refresh_btn: None,
         strip: None,
     }
+}
+
+// Yalnız DDC/CI harici ekranlar; desteklemediği bilinenler hariç / DDC/CI external displays only, unless known not to support it
+fn has_power_switch(monitor: &MonitorInfo, power: &PowerView) -> bool {
+    !monitor.is_internal && monitor.backend == MonitorBackend::DdcCi && !power.unsupported.contains(&monitor.id)
+}
+
+fn power_button(icon: RectF) -> RectF {
+    let half = POWER_BTN_SIZE * 0.5;
+    RectF::from_xywh(icon.center_x() - half, icon.center_y() - half, POWER_BTN_SIZE, POWER_BTN_SIZE)
 }
 
 fn build_empty_layout(
@@ -124,7 +140,7 @@ fn build_monitor_row(
     let slider_track = RectF::from_xywh(bounds.left + 9.0, track_y, (content_w - 18.0).max(40.0), 4.0);
     let slider_hit = RectF::from_xywh(bounds.left, track_y - (SLIDER_HIT_HEIGHT - 4.0) * 0.5, content_w, SLIDER_HIT_HEIGHT);
     let contrast = is_expanded.then(|| build_contrast_subrow(bounds, base_h, content_w));
-    MonitorRowLayout { bounds, icon_rect, name_rect, value_rect, expand_btn, slider_track, slider_hit, contrast }
+    MonitorRowLayout { bounds, icon_rect, name_rect, value_rect, expand_btn, power_btn: None, slider_track, slider_hit, contrast }
 }
 
 fn build_contrast_subrow(bounds: RectF, base_h: f32, content_w: f32) -> ContrastRowLayout {
@@ -140,6 +156,9 @@ fn build_contrast_subrow(bounds: RectF, base_h: f32, content_w: f32) -> Contrast
 
 pub fn hit_test_main(rows: &[MonitorRowLayout], x: f32, y: f32) -> Option<HitTarget> {
     for (idx, row) in rows.iter().enumerate() {
+        if row.power_btn.is_some_and(|r| r.contains(x, y)) {
+            return Some(HitTarget::MonitorPower(idx));
+        }
         if row.expand_btn.is_some_and(|r| r.contains(x, y)) {
             return Some(HitTarget::MonitorExpand(idx));
         }

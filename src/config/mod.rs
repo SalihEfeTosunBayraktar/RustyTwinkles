@@ -5,6 +5,7 @@ mod i18n_behavior;
 mod i18n_errors;
 mod i18n_picker;
 pub mod osd_config;
+mod power_config;
 pub mod app_profiles_config;
 pub mod app_picker_config;
 pub mod presets_config;
@@ -20,6 +21,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+pub use power_config::PowerConfig;
 pub use behavior_config::{IdleConfig, TransitionConfig};
 pub use app_config::{AppConfig, AppMetaConfig, BrightnessConfig, TimingConfig, UiConfig};
 pub use i18n_behavior::{IdlePageStrings, SchedulePageStrings};

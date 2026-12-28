@@ -39,7 +39,7 @@ pub(super) fn snapshot(count: usize, names: &[&str], language: Language) -> UiSn
             Preset { id: format!("p{i}"), name: names[i % names.len()].to_string(), icon: ICONS[i % 9].into(), color: COLORS[i % 9].into(), levels }
         })
         .collect();
-    UiSnapshot { monitors, settings, loading: false, error: None }
+    UiSnapshot { monitors, settings, loading: false, error: None, power: Default::default() }
 }
 
 struct Case<'a> {

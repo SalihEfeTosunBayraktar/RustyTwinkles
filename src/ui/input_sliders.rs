@@ -1,4 +1,4 @@
-use crate::model::BrightnessLevel;
+use crate::model::{BrightnessLevel, MonitorInfo, MonitorStatus};
 use crate::ui::input::InputCtx;
 use crate::ui::layout::{x_to_brightness, RectF};
 use crate::ui::state::{UiCommand, UiInteraction};
@@ -24,10 +24,10 @@ pub fn apply_active_drag(x: f32, ctx: &InputCtx<'_>, interaction: &mut UiInterac
 }
 
 pub fn apply_slider_x(x: f32, track: RectF, idx: usize, ctx: &InputCtx<'_>, interaction: &mut UiInteraction) {
-    let Some(mon) = ctx.snapshot.monitors.get(idx) else { return };
+    let Some(mon) = writable(idx, ctx) else { return };
     let level = clamped_slider_level(x, track, ctx);
     if ctx.snapshot.settings.linked {
-        for m in &ctx.snapshot.monitors {
+        for m in ctx.snapshot.monitors.iter().filter(|m| m.status != MonitorStatus::PoweredOff) {
             interaction.optimistic_levels.insert(m.id.clone(), level.value());
         }
     } else {
@@ -37,10 +37,10 @@ pub fn apply_slider_x(x: f32, track: RectF, idx: usize, ctx: &InputCtx<'_>, inte
 }
 
 pub fn step_row_brightness(idx: usize, delta: i16, ctx: &InputCtx<'_>, interaction: &mut UiInteraction) {
-    let Some(mon) = ctx.snapshot.monitors.get(idx) else { return };
+    let Some(mon) = writable(idx, ctx) else { return };
     let b = &ctx.app.brightness;
     let targets: Vec<_> = if ctx.snapshot.settings.linked {
-        ctx.snapshot.monitors.iter().collect()
+        ctx.snapshot.monitors.iter().filter(|m| m.status != MonitorStatus::PoweredOff).collect()
     } else {
         vec![mon]
     };
@@ -53,20 +53,25 @@ pub fn step_row_brightness(idx: usize, delta: i16, ctx: &InputCtx<'_>, interacti
 }
 
 pub fn apply_contrast_x(x: f32, track: RectF, idx: usize, ctx: &InputCtx<'_>, interaction: &mut UiInteraction) {
-    let Some(mon) = ctx.snapshot.monitors.get(idx) else { return };
+    let Some(mon) = writable(idx, ctx) else { return };
     let level = clamped_slider_level(x, track, ctx);
     interaction.optimistic_contrast.insert(mon.id.clone(), level.value());
     ctx.worker.send(UiCommand::SetContrast { id: mon.id.clone(), level });
 }
 
 pub fn step_row_contrast(idx: usize, delta: i16, ctx: &InputCtx<'_>, interaction: &mut UiInteraction) {
-    let Some(mon) = ctx.snapshot.monitors.get(idx) else { return };
+    let Some(mon) = writable(idx, ctx) else { return };
     let Some(cur_val) = interaction.display_contrast(mon) else { return };
     let b = &ctx.app.brightness;
     let next = BrightnessLevel::clamped(cur_val, b.min_brightness, b.max_brightness)
         .apply_delta(delta, b.min_brightness, b.max_brightness);
     interaction.optimistic_contrast.insert(mon.id.clone(), next.value());
     ctx.worker.send(UiCommand::SetContrast { id: mon.id.clone(), level: next });
+}
+
+// Kapalı ekranın kaydırıcıları devre dışıdır / The sliders of a switched-off display are disabled
+fn writable<'a>(idx: usize, ctx: &InputCtx<'a>) -> Option<&'a MonitorInfo> {
+    ctx.snapshot.monitors.get(idx).filter(|m| m.status != MonitorStatus::PoweredOff)
 }
 
 fn clamped_slider_level(x: f32, track: RectF, ctx: &InputCtx<'_>) -> BrightnessLevel {

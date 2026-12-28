@@ -46,7 +46,7 @@ pub(super) fn presets_snapshot(count: usize) -> UiSnapshot {
             levels: capture_levels(&live_monitors(*levels)),
         })
         .collect();
-    UiSnapshot { monitors: live, settings, loading: false, error: None }
+    UiSnapshot { monitors: live, settings, loading: false, error: None, power: Default::default() }
 }
 
 // SETTINGS_EVIDENCE_DIR ayarlıysa ön ayar sayfası PNG'lerini yazar / Writes presets page PNGs when SETTINGS_EVIDENCE_DIR is set

@@ -7,6 +7,21 @@ pub trait DisplayBackend: Send + Sync {
     fn get_brightness(&self, id: &MonitorId) -> Result<BrightnessLevel, AppError>;
     fn set_brightness(&self, id: &MonitorId, level: BrightnessLevel) -> Result<(), AppError>;
 
+    // Harici ekranı güç moduyla kapatır/açar / Switches an external display off or on through its power mode
+    fn set_power(&self, id: &MonitorId, _on: bool) -> Result<(), AppError> {
+        Err(AppError::PowerUnsupported { monitor: id.to_string() })
+    }
+
+    // Ekran kendi düğmesiyle kapatılmış görünüyorsa true / True when the display reports that it is off
+    fn reads_powered_off(&self, _id: &MonitorId) -> bool {
+        false
+    }
+
+    // Windows'un şu an görüntü verdiği ekranlar; bilinmiyorsa boş / Displays Windows is driving now; empty when unknown
+    fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {
+        Ok(Vec::new())
+    }
+
     // Kontrast yalnızca DDC/CI destekli monitörlerde bulunur; varsayılan olarak desteklenmez
     // Contrast is only available on DDC/CI-capable monitors; unsupported by default
     fn get_contrast(&self, _id: &MonitorId) -> Result<Option<BrightnessLevel>, AppError> {

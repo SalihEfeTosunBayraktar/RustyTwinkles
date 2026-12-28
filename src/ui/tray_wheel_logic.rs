@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use crate::config::LocaleBundle;
-use crate::model::MonitorInfo;
+use crate::model::{MonitorInfo, MonitorStatus};
 use crate::ui::state::UiCommand;
 
 // NOTIFYICONDATAW.szTip 128 UTF-16 birimi tutar (127 karakter + NUL)
@@ -29,6 +29,9 @@ pub fn format_tray_tooltip(
     target: Option<usize>,
 ) -> String {
     let raw = match target.and_then(|idx| monitors.get(idx)) {
+        Some(mon) if mon.status == MonitorStatus::PoweredOff => {
+            format!("{} · {} ({})", locale.app.title, mon.name, locale.status.monitor_off)
+        }
         Some(mon) => format!(
             "{} · {} ({}{})",
             locale.app.title,
@@ -71,6 +74,10 @@ pub fn resolve_tray_wheel_command(
     match explicit_index.or(*tray_scroll_target) {
         Some(idx) => {
             if let Some(mon) = monitors.get(idx) {
+                // Kapalı hedefte tekerlek hiçbir şey yapmaz (OSD de çıkmaz) / The wheel does nothing on a switched-off target (no OSD either)
+                if mon.status == MonitorStatus::PoweredOff {
+                    return None;
+                }
                 Some(UiCommand::StepMonitorIndividual {
                     id: mon.id.clone(),
                     delta,

@@ -17,6 +17,7 @@ pub fn execute_command(
         UiCommand::StepMonitorIndividual { id, delta } => {
             coordinator.step_monitor_individual(&id, delta)
         }
+        UiCommand::SetPower { id, on } => coordinator.set_display_power(&id, on, std::time::Instant::now()),
         UiCommand::ToggleLinked(linked) => coordinator.toggle_linked(linked),
         UiCommand::SetAutostart(enabled) => coordinator.set_autostart(enabled),
         UiCommand::SetTheme(theme) => update_settings(coordinator, |s| s.theme = theme),
