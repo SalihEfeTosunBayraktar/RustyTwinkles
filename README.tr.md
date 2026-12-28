@@ -82,6 +82,8 @@ Windows'ta laptop + harici monitör kurulumlarında parlaklık araçları iki kr
 
 Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kuralları, adlandırılmış parlaklık + kontrast ön ayarları (panelde ve tepsi menüsünde), uygulamaya özel parlaklık kuralları (istenirse yalnız tam ekranda) ve boşta karartma.
 
+**Ekran güç anahtarı:** harici monitörün adının yanındaki simge, ekranı DDC/CI üzerinden (VCP `0xD6`) kapatıp açar. Açık kalan tek ekran kapatılamaz; uygulamanın kapattığı ekranlar çıkışta geri açılır. Her monitör bunu desteklemez, bazıları kapandıktan sonra komut dinlemez: monitörün kendi güç düğmesi her zaman çalışır.
+
 ---
 
 ## Kontroller ve Kısayollar
@@ -94,6 +96,7 @@ Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kurallar�
 | **Tepsi simgesi üzerinde tekerlek** | Paneli açmadan aktif hedefin parlaklığını adım adım değiştirir |
 | **`Ctrl + 1..9` + Tekerlek** | Bağlı moddan bağımsız olarak doğrudan belirli bir monitörü ayarlar |
 | **Klavye (`Tab`, Ok tuşları, `Esc`)** | Kaydırıcılar, düğmeler ve zamanlama girişleri arasında tam klavye gezinmesi |
+| **Harici monitör simgesine tık** | O ekranı kapatır veya açar (yalnız DDC/CI monitörler) |
 
 ---
 

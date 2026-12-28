@@ -82,6 +82,8 @@ Most Windows brightness tools break on hybrid laptop + external monitor setups: 
 
 Also in the Settings window: sunrise/sunset schedule entries with a smooth transition, named brightness + contrast presets (panel and tray menu), per-app brightness rules (optionally only while full screen) and idle dimming.
 
+**Screen power switch:** the icon next to an external monitor's name turns that screen off and on over DDC/CI (VCP `0xD6`). The only display that is on cannot be switched off, and whatever the app switched off is switched back on when it exits. Not every monitor supports this, and some stop listening once they are off: the monitor's own power button always works.
+
 ---
 
 ## Controls & Shortcuts
@@ -94,6 +96,7 @@ Also in the Settings window: sunrise/sunset schedule entries with a smooth trans
 | **Scroll over tray icon** | Step brightness of the active target without opening the flyout |
 | **`Ctrl + 1..9` + Scroll** | Directly step a specific monitor regardless of link mode |
 | **Keyboard (`Tab`, Arrows, `Esc`)** | Full keyboard navigation across sliders, buttons, and schedule inputs |
+| **Click an external monitor's icon** | Switch that screen off or on (DDC/CI monitors only) |
 
 ---
 
