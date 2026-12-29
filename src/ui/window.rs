@@ -17,6 +17,7 @@ use crate::ui::renderer::{FlyoutRenderer, RenderOutcome};
 use crate::ui::settings_window::window::WM_APP_SETTINGS_REFRESH;
 use crate::ui::state::{UiCommand, UiInteraction, UiSnapshot};
 use crate::ui::theme_resolver::{resolve_theme, select_palette};
+use crate::ui::theme_sync::sync_theme;
 use crate::ui::tray::TrayIcon;
 use crate::ui::tray_presets::MenuPreset;
 use crate::ui::tray_wheel::TrayWheelHook;
@@ -65,10 +66,10 @@ pub struct FlyoutApp {
     // Son etkinlik kaybı gizlemesinin zamanı; ardından gelen tepsi tıklaması paneli yeniden açmasın
     // When the flyout last hid on deactivate, so the tray click that caused it does not reopen it
     pub last_deactivate_hide: Option<Instant>,
-    // Son uygulanan DWM karanlık mod değeri ve görev çubuğu açık-tema bilgisi
-    // Last applied DWM dark-mode value and taskbar light flag, to skip redundant work
+    // Son uygulanan DWM karanlık mod değeri / Last applied DWM dark-mode value, to skip redundant work
     pub dwm_dark: Option<bool>,
-    pub sys_light: bool,
+    // Kabuğun reddettiği simge için üst üste yeniden bakış sayısı / Consecutive theme re-checks while the shell refuses the icon
+    pub theme_rechecks: u32,
     // Üst üste başarısız çizim sayısı / Consecutive failed or recreated draws
     pub paint_failures: u32,
     // Son tekerlek adımı; seri başında canlı parlaklık yeniden okunur / Last wheel step, to re-read live levels per burst
@@ -98,6 +99,7 @@ impl FlyoutApp {
 
     pub(crate) fn show_flyout(&mut self) -> DeferredWinAction {
         if let Some(osd) = &mut self.osd { osd.hide(); }
+        if sync_theme(self) { self.handle_state_updated(); }
         self.interaction.visible = true;
         self.interaction.reset_focus();
         let stale_secs = self.config.app.timing.stale_refresh_secs;

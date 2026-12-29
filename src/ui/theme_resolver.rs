@@ -4,6 +4,11 @@ use windows::Win32::System::Registry::{
     RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE,
     REG_DWORD, REG_VALUE_TYPE,
 };
+use windows::Win32::Graphics::Gdi::{GetSysColor, COLOR_WINDOW};
+use windows::Win32::UI::Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW};
+use windows::Win32::UI::WindowsAndMessaging::{
+    SystemParametersInfoW, SPI_GETHIGHCONTRAST, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
+};
 
 use crate::config::{ThemeConfig, ThemePalette};
 use crate::model::ThemeMode;
@@ -57,10 +62,31 @@ pub fn read_windows_apps_light_theme() -> bool {
     read_personalize_dword(APPS_LIGHT_VALUE).is_some_and(|val| val != 0)
 }
 
-// Görev çubuğu kontrastı için Windows sistem temasının açık olup olmadığını okur
-// Reads whether Windows taskbar/system uses light theme for tray icon contrast
-pub fn read_windows_system_light_theme() -> bool {
-    read_personalize_dword(SYSTEM_LIGHT_VALUE).is_some_and(|val| val != 0)
+// Görev çubuğunun zemini açık mı (tepsi simgesinin rengi bundan seçilir)
+// Whether the taskbar background is light (the tray icon color follows it)
+pub fn read_taskbar_light() -> bool {
+    let system_light = read_personalize_dword(SYSTEM_LIGHT_VALUE).is_some_and(|val| val != 0);
+    taskbar_light(system_light, high_contrast_background())
+}
+
+// Karşıt temalar SystemUsesLightTheme değerini değiştirmez; zemin rengi pencere renginden bilinir
+// Contrast themes leave SystemUsesLightTheme as it was; their background is the window color
+fn taskbar_light(system_light: bool, contrast_background: Option<u32>) -> bool {
+    contrast_background.map_or(system_light, |bgr| {
+        let sum: u32 = [bgr & 0xFF, (bgr >> 8) & 0xFF, (bgr >> 16) & 0xFF].iter().sum();
+        sum > 3 * 0x7F
+    })
+}
+
+// Yüksek karşıtlık açıksa pencere zemini (0x00BBGGRR) / The window background (0x00BBGGRR) while high contrast is on
+fn high_contrast_background() -> Option<u32> {
+    let size = std::mem::size_of::<HIGHCONTRASTW>() as u32;
+    let mut info = HIGHCONTRASTW { cbSize: size, ..Default::default() };
+    // SAFETY: SPI_GETHIGHCONTRAST fills the given HIGHCONTRASTW; GetSysColor is a plain query.
+    unsafe {
+        SystemParametersInfoW(SPI_GETHIGHCONTRAST, size, Some(std::ptr::from_mut(&mut info).cast()), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)).ok()?;
+        info.dwFlags.contains(HCF_HIGHCONTRASTON).then(|| GetSysColor(COLOR_WINDOW))
+    }
 }
 
 fn read_personalize_dword(value_name: &str) -> Option<u32> {
@@ -127,6 +153,14 @@ mod tests {
         assert_eq!(resolve_theme(ThemeMode::Dark, true), ResolvedTheme::Dark);
         assert_eq!(resolve_theme(ThemeMode::System, true), ResolvedTheme::Light);
         assert_eq!(resolve_theme(ThemeMode::System, false), ResolvedTheme::Dark);
+    }
+
+    #[test]
+    fn a_dark_contrast_theme_is_dark_even_when_the_light_theme_value_is_left_over() {
+        assert!(taskbar_light(true, None) && !taskbar_light(false, None));
+        assert!(!taskbar_light(true, Some(0x0000_0000)));
+        assert!(!taskbar_light(true, Some(0x0020_2020)));
+        assert!(taskbar_light(false, Some(0x00FF_FFFF)));
     }
 
     #[test]

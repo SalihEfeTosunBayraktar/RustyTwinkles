@@ -2,7 +2,8 @@ use windows::core::PCWSTR;
 use windows::Win32::Foundation::LPARAM;
 
 use crate::ui::flyout_guard::is_theme_setting;
-use crate::ui::theme_resolver::{read_windows_apps_light_theme, read_windows_system_light_theme};
+use crate::ui::theme_resolver::read_taskbar_light;
+use crate::ui::theme_sync::sync_theme;
 use crate::ui::tray::TRAY_ICON_UID;
 use crate::ui::tray_wheel::refresh_cached_tray_rect;
 use crate::ui::window::{DeferredWinAction, FlyoutApp};
@@ -23,19 +24,7 @@ pub(crate) fn handle_setting_change(app: &mut FlyoutApp, lparam: LPARAM) -> Defe
     if !is_theme_setting(setting_name(lparam).as_deref()) {
         return DeferredWinAction::None;
     }
-    let apps_light = read_windows_apps_light_theme();
-    let sys_light = read_windows_system_light_theme();
-    if apps_light == app.apps_light && sys_light == app.sys_light {
-        return DeferredWinAction::None;
-    }
-    app.apps_light = apps_light;
-    if sys_light != app.sys_light {
-        app.sys_light = sys_light;
-        if let Some(tray) = &mut app.tray {
-            tray.rebuild_icon(sys_light);
-        }
-    }
-    app.handle_state_updated()
+    if sync_theme(app) { app.handle_state_updated() } else { DeferredWinAction::None }
 }
 
 fn setting_name(lparam: LPARAM) -> Option<String> {
@@ -51,7 +40,7 @@ fn setting_name(lparam: LPARAM) -> Option<String> {
 pub(crate) fn handle_display_change(app: &mut FlyoutApp) -> DeferredWinAction {
     refresh_cached_tray_rect(app.hwnd, TRAY_ICON_UID);
     if let Some(tray) = &mut app.tray {
-        tray.rebuild_icon(app.sys_light);
+        tray.rebuild_icon(read_taskbar_light());
     }
     DeferredWinAction::None
 }
@@ -61,7 +50,7 @@ pub(crate) fn handle_display_change(app: &mut FlyoutApp) -> DeferredWinAction {
 pub(crate) fn handle_dpi_changed(app: &mut FlyoutApp) -> DeferredWinAction {
     refresh_cached_tray_rect(app.hwnd, TRAY_ICON_UID);
     if let Some(tray) = &mut app.tray {
-        tray.rebuild_icon(app.sys_light);
+        tray.rebuild_icon(read_taskbar_light());
     }
     let (layout, _) = app.current_layout();
     DeferredWinAction::Resize {

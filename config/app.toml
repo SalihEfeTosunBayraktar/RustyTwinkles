@@ -62,10 +62,11 @@ screen_margin = 8
 gpu_rendering = false
 
 # Kabuk/tepsi davranışı: tepsi yeniden deneme (ms), panel kapat/aç yarış koruması (ms),
-# Offline monitör yeniden yoklama (sn), işçi kapanış bekleme (ms)
+# Offline monitör yeniden yoklama (sn), işçi kapanış bekleme (ms), temaya ikinci bakış (ms) ve en çok tekrarı
 # Shell/tray behavior: tray re-add backoff (ms), deactivate-then-toggle guard (ms),
 # Offline monitor re-probe (s), worker shutdown join timeout (ms), consecutive repaint retries after a failed draw,
-# idle gap (ms) after which the next wheel step first re-reads live brightness
+# idle gap (ms) after which the next wheel step first re-reads live brightness,
+# second look at the taskbar theme (ms after a theme/wake/unlock message) and how often it repeats while the shell refuses the icon
 [shell]
 tray_retry_initial_ms = 1000
 tray_retry_max_ms = 30000
@@ -74,6 +75,8 @@ offline_reprobe_secs = 30
 worker_join_timeout_ms = 3000
 paint_retry_max = 3
 wheel_refresh_idle_ms = 2000
+theme_recheck_ms = 1500
+theme_recheck_max = 5
 
 # Ayarlar penceresi (Windows 11 Ayarlar tarzı): ölçüler DIP; mica=false düz arka plan kullanır;
 # nav_compact_below altında gezinme yalnız simgeye daralır; scroll_step tekerlek çentiği başına DIP

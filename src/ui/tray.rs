@@ -36,6 +36,8 @@ pub struct TrayIcon {
     light_fg: RgbaColor,
     dark_fg: RgbaColor,
     installed: bool,
+    // Ekrandaki simgenin tonu; yalnız kabuk kabul edince değişir / Tone of the icon on screen; changes only once the shell accepted it
+    light: bool,
 }
 
 impl TrayIcon {
@@ -65,6 +67,7 @@ impl TrayIcon {
             light_fg,
             dark_fg,
             installed: true,
+            light: light_taskbar,
         })
     }
 
@@ -100,6 +103,10 @@ impl TrayIcon {
         ok
     }
 
+    pub fn is_light(&self) -> bool {
+        self.light
+    }
+
     // Görev çubuğu teması veya DPI değiştiğinde simgeyi güncel renk ve boyutta yeniden üretir
     // Rebuilds the sun HICON at the current color and DPI-correct size (theme or DPI change)
     pub fn rebuild_icon(&mut self, light_taskbar: bool) {
@@ -110,6 +117,7 @@ impl TrayIcon {
         let data = build_notify_data(self.hwnd, next_icon, &self.tooltip);
         // SAFETY: Updates existing tray icon with newly created HICON.
         if unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) }.as_bool() {
+            self.light = light_taskbar;
             let old = std::mem::replace(&mut self.hicon, next_icon);
             unsafe {
                 let _ = DestroyIcon(old);
@@ -210,5 +218,27 @@ fn write_tooltip_units(buf: &mut [u16; 128], tooltip: &str) {
     let clamped = clamp_utf16(tooltip, TRAY_TIP_MAX_UTF16);
     for (slot, ch) in buf.iter_mut().zip(clamped.encode_utf16()) {
         *slot = ch;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Geçersiz pencere: kabuk değişikliği reddeder (Explorer meşgulken olduğu gibi) / Invalid window: the shell refuses, as when Explorer is busy
+    #[test]
+    fn a_refused_icon_change_is_not_remembered_as_done() {
+        let theme = ThemeConfig::from_toml_str(include_str!("../../config/theme.toml")).unwrap();
+        let mut tray = TrayIcon {
+            hwnd: HWND::default(),
+            hicon: HICON::default(),
+            tooltip: String::new(),
+            light_fg: theme.light.text_primary,
+            dark_fg: theme.dark.text_primary,
+            installed: false,
+            light: true,
+        };
+        tray.rebuild_icon(false);
+        assert!(tray.is_light(), "the black icon is still on screen, so the next check must try again");
     }
 }

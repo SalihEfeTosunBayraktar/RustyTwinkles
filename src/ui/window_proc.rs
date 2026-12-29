@@ -8,6 +8,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WM_MOUSEWHEEL, WM_PAINT, WM_SETTINGCHANGE, WM_TIMER,
 };
 
+use crate::config::ShellConfig;
 use crate::ui::input::{
     handle_capture_lost, handle_key_down, handle_left_down, handle_left_up, handle_mouse_move,
     handle_mouse_wheel, InputCtx,
@@ -17,6 +18,7 @@ use crate::ui::tray_recovery::{
     handle_taskbar_created, handle_tray_retry_timer, is_taskbar_created, TRAY_RETRY_TIMER_ID,
 };
 use crate::ui::settings_window::window::WM_APP_SETTINGS_CLOSED;
+use crate::ui::theme_sync::{arm_theme_recheck, handle_theme_recheck_timer, may_change_theme, THEME_RECHECK_TIMER_ID};
 use crate::ui::tray::WM_APP_TRAY;
 use crate::ui::tray_wheel::WM_APP_TRAY_WHEEL;
 use crate::ui::window::{DeferredWinAction, FlyoutApp};
@@ -54,6 +56,10 @@ pub(crate) unsafe extern "system" fn wnd_proc(
         return DefWindowProcW(hwnd, msg, wparam, lparam);
     }
     let cell = &*ptr;
+    if may_change_theme(msg) {
+        let delay = cell.try_borrow().map_or_else(|_| ShellConfig::default().theme_recheck_ms, |app| app.config.app.shell.theme_recheck_ms);
+        arm_theme_recheck(hwnd, delay);
+    }
     if is_taskbar_created(msg) {
         if let Ok(mut app) = cell.try_borrow_mut() {
             handle_taskbar_created(&mut app);
@@ -114,6 +120,7 @@ fn dispatch_app_message(
             app.worker.shutdown();
             DeferredWinAction::None
         }
+        WM_TIMER if wparam.0 == THEME_RECHECK_TIMER_ID => handle_theme_recheck_timer(&mut app),
         WM_TIMER if wparam.0 == OSD_TIMER_ID => handle_osd_timer(&mut app),
         WM_TIMER if wparam.0 == TRAY_RETRY_TIMER_ID => {
             handle_tray_retry_timer(&mut app);

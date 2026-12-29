@@ -11,6 +11,8 @@ pub struct ShellConfig {
     pub worker_join_timeout_ms: u64,
     pub paint_retry_max: u32,
     pub wheel_refresh_idle_ms: u64,
+    pub theme_recheck_ms: u32,
+    pub theme_recheck_max: u32,
 }
 
 // Eski app.toml geçersiz kılmalarıyla uyumluluk için varsayılanlar (embedded app.toml ile aynı)
@@ -25,6 +27,8 @@ impl Default for ShellConfig {
             worker_join_timeout_ms: 3000,
             paint_retry_max: 3,
             wheel_refresh_idle_ms: 2000,
+            theme_recheck_ms: 1500,
+            theme_recheck_max: 5,
         }
     }
 }

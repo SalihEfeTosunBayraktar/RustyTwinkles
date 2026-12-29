@@ -6,7 +6,8 @@ use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{KillTimer, RegisterWindowMessageW, SetTimer};
 
 use crate::config::ThemeConfig;
-use crate::ui::theme_resolver::read_windows_system_light_theme;
+use crate::ui::theme_resolver::read_taskbar_light;
+use crate::ui::theme_sync::{arm_theme_recheck, sync_tray_tone};
 use crate::ui::tray::{TrayIcon, TRAY_ICON_UID};
 use crate::ui::tray_wheel::{format_tray_tooltip, refresh_cached_tray_rect};
 use crate::ui::window::FlyoutApp;
@@ -64,7 +65,7 @@ pub fn handle_tray_retry_timer(app: &mut FlyoutApp) {
     let snap = app.worker.snapshot();
     let locale = app.config.locales.for_language(snap.settings.language);
     let tip = format_tray_tooltip(locale, &snap.monitors, app.tray_scroll_target);
-    let light = read_windows_system_light_theme();
+    let light = read_taskbar_light();
     match TrayIcon::install(app.hwnd, &tip, light, &app.config.theme) {
         Ok(tray) => {
             info!(attempts = app.tray_retry_attempt, "tray icon installed");
@@ -85,6 +86,8 @@ pub fn handle_tray_retry_timer(app: &mut FlyoutApp) {
 pub fn handle_taskbar_created(app: &mut FlyoutApp) {
     let re_added = app.tray.as_mut().is_some_and(TrayIcon::re_add);
     if re_added {
+        sync_tray_tone(app);
+        arm_theme_recheck(app.hwnd, app.config.app.shell.theme_recheck_ms);
         refresh_cached_tray_rect(app.hwnd, TRAY_ICON_UID);
         return;
     }

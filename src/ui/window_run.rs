@@ -3,6 +3,7 @@ use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 
 use windows::Win32::Foundation::HWND;
+use windows::Win32::System::RemoteDesktop::{WTSRegisterSessionNotification, NOTIFY_FOR_THIS_SESSION};
 use windows::Win32::UI::WindowsAndMessaging::{
     DispatchMessageW, GetMessageW, SetWindowLongPtrW, TranslateMessage, GWLP_USERDATA, MSG,
 };
@@ -15,7 +16,7 @@ use crate::service::{BrightnessCoordinator, TimeOfDayScheduler};
 use crate::ui::renderer::FlyoutRenderer;
 use crate::ui::state::UiInteraction;
 use crate::ui::theme_resolver::{
-    read_windows_apps_light_theme, read_windows_system_light_theme, resolve_theme,
+    read_taskbar_light, read_windows_apps_light_theme, resolve_theme,
 };
 use crate::ui::tray_recovery::{install_tray_tolerant, register_taskbar_created, schedule_tray_retry};
 use crate::ui::tray_wheel::format_tray_tooltip;
@@ -77,12 +78,16 @@ fn init_flyout_app(
     let guard = HwndGuard::new(hwnd);
 
     let apps_light = read_windows_apps_light_theme();
-    let sys_light = read_windows_system_light_theme();
     let dark = resolve_theme(coordinator.settings().theme, apps_light).is_dark();
     apply_dwm_dark_mode(hwnd, dark);
+    // Oturum kilidi açılınca haber verilir (pencereyle birlikte biter) / Get told about session unlock (ends with the window)
+    // SAFETY: Registers our own live window.
+    if let Err(err) = unsafe { WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION) } {
+        tracing::warn!(error = %err, "no session unlock messages");
+    }
 
     let renderer = FlyoutRenderer::new(&config.theme, config.app.ui.gpu_rendering)?;
-    let tray = install_tray_tolerant(hwnd, &initial_tip, sys_light, &config.theme);
+    let tray = install_tray_tolerant(hwnd, &initial_tip, read_taskbar_light(), &config.theme);
     let tray_wheel = install_tray_wheel_hook(hwnd);
     let foreground_hook = crate::ui::foreground::ForegroundHook::install(hwnd).inspect_err(|e| tracing::warn!(error = %e, "foreground hook unavailable; app profiles disabled")).ok();
     let osd = create_osd(hwnd, &config);
@@ -93,7 +98,7 @@ fn init_flyout_app(
         interaction: UiInteraction::default(), tray_scroll_target: None,
         osd, apps_light, size_px: (initial_w, INITIAL_HEIGHT_PX),
         tray_retry_attempt: 0, last_deactivate_hide: None,
-        dwm_dark: Some(dark), sys_light, paint_failures: 0, last_wheel_step: None,
+        dwm_dark: Some(dark), theme_rechecks: 0, paint_failures: 0, last_wheel_step: None,
         language, settings_window: None,
     };
     Ok((hwnd, guard, app))

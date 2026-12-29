@@ -33,6 +33,7 @@ pub mod settings_window;
 pub mod state;
 pub mod svg_path;
 pub mod theme_resolver;
+mod theme_sync;
 pub mod tray;
 pub mod tray_icon_art;
 pub mod tray_presets;
