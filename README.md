@@ -6,13 +6,13 @@
 
 <p>
   <strong>Native Rust brightness &amp; contrast tray controller for Windows 10/11.</strong><br />
-  Permanently fixes missing laptop displays and external DDC/CI dropouts in a single ~1.6 MB portable <code>.exe</code>.
+  Permanently fixes missing laptop displays and external DDC/CI dropouts in a single ~3.5 MB portable <code>.exe</code>.
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.9-4CC2FF?style=flat-square" alt="Release v0.1.9" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.10-4CC2FF?style=flat-square" alt="Release v0.1.10" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0067C0?style=flat-square" alt="Windows 10 / 11" />
-  <img src="https://img.shields.io/badge/size-~1.6%20MB-2ea043?style=flat-square" alt="Size ~1.6 MB" />
+  <img src="https://img.shields.io/badge/size-~3.5%20MB-2ea043?style=flat-square" alt="Size ~3.5 MB" />
   <img src="https://img.shields.io/badge/built%20with-Rust-dea584?style=flat-square" alt="Built with Rust" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b949e?style=flat-square" alt="MIT License" /></a>
   <a href="https://rustyard.store/apps/twinkle-rs/"><img src="https://rustyard.store/badge.svg" alt="Listed on Rustyard"></a>
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest">
-    <img src="https://img.shields.io/badge/Download-RustyTwinkles.exe%20(v0.1.9)-0067C0?style=for-the-badge" alt="Download RustyTwinkles.exe (v0.1.9)" />
+    <img src="https://img.shields.io/badge/Download-RustyTwinkles.exe%20(v0.1.10)-0067C0?style=for-the-badge" alt="Download RustyTwinkles.exe (v0.1.10)" />
   </a>
 </p>
 
@@ -78,7 +78,7 @@ Most Windows brightness tools break on hybrid laptop + external monitor setups: 
 
 | Feature | Twinkle Tray (Electron) | `RustyTwinkles` (Native Rust) |
 | :--- | :--- | :--- |
-| **Memory / Footprint** | ~150 MB RAM &middot; ~200 MB install | **~5 MB RAM &middot; ~1.6 MB single `.exe`** |
+| **Memory / Footprint** | ~150 MB RAM &middot; ~200 MB install | **~19 MB RAM &middot; ~3.5 MB single `.exe`** |
 | **UI Rendering** | Electron / Chromium | **Win32 + Direct2D1 + DirectWrite** |
 | **Laptop WMI Detection** | Can miss panels on ID mismatch | **Normalized DisplayConfig + WMI + `\\.\LCD` fallback** |
 | **DDC/CI Wake / Hotplug** | Stale handles after sleep/reconnect | **Fresh RAII handles + backoff retry + live watcher** |
