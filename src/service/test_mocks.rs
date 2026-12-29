@@ -47,6 +47,7 @@ pub struct MockBackend {
     power_failing: Mutex<HashSet<MonitorId>>,
     power_unsupported: Mutex<HashSet<MonitorId>>,
     reads_off: Mutex<HashSet<MonitorId>>,
+    false_zero: Mutex<HashSet<MonitorId>>,
 }
 
 impl MockBackend {
@@ -58,6 +59,7 @@ impl MockBackend {
             power_failing: Mutex::new(HashSet::new()),
             power_unsupported: Mutex::new(HashSet::new()),
             reads_off: Mutex::new(HashSet::new()),
+            false_zero: Mutex::new(HashSet::new()),
             discovered: Mutex::new(monitors),
             writes: Mutex::new(Vec::new()),
             contrast_writes: Mutex::new(Vec::new()),
@@ -103,6 +105,10 @@ impl MockBackend {
 
     pub fn reads_off_on(&self, id: &str) {
         self.reads_off.lock().unwrap().insert(MonitorId::new(id).unwrap());
+    }
+
+    pub fn false_zero_on(&self, id: &str) {
+        self.false_zero.lock().unwrap().insert(MonitorId::new(id).unwrap());
     }
 
     pub fn power_writes(&self) -> Vec<(MonitorId, bool)> {
@@ -161,6 +167,10 @@ impl DisplayBackend for MockBackend {
 
     fn reads_powered_off(&self, id: &MonitorId) -> bool {
         self.reads_off.lock().unwrap().contains(id)
+    }
+
+    fn reads_false_zero(&self, id: &MonitorId) -> bool {
+        self.false_zero.lock().unwrap().contains(id)
     }
 
     fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {

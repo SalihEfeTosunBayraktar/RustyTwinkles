@@ -50,7 +50,9 @@ impl BrightnessCoordinator {
         }
         let Some(saved) = self.overrides.pop(owner) else { return Ok(true) };
         let (min, max) = (self.config.brightness.min_brightness, self.config.brightness.max_brightness);
-        let targets: Vec<_> = saved.into_iter().map(|(id, v)| (id, BrightnessLevel::clamped(v, min, max))).collect();
+        // Yanlış okunduğu bilinen 0 geri yazılırsa ekran kararır / Writing back a 0 known to be misread would black out the screen
+        let real = saved.into_iter().filter(|(id, v)| *v != 0 || !self.backend.reads_false_zero(id));
+        let targets: Vec<_> = real.map(|(id, v)| (id, BrightnessLevel::clamped(v, min, max))).collect();
         self.remember_for_wake(&targets);
         self.start_ramp_to(targets, ramp, now).map(|()| true)
     }

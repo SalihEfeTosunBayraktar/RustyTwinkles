@@ -99,6 +99,12 @@ impl MonitorRateLimiter {
         if !sleep_for.is_zero() {
             thread::sleep(sleep_for);
         }
+        self.finished(monitor_key);
+    }
+
+    // Ara, okuma bittikten sonra sayılır: DDC/CI yanıttan sonra bekleme ister, okumanın kendisi ~40 ms sürer
+    // Counts the gap from the end of a read: DDC/CI wants a pause after the reply, and a read itself takes ~40 ms
+    pub fn finished(&self, monitor_key: &str) {
         if let Ok(mut guard) = self.last_access.lock() {
             guard.insert(monitor_key.to_string(), Instant::now());
         }
@@ -146,6 +152,16 @@ mod tests {
         assert_eq!(compute_backoff_delay_ms(100, 1), 200);
         assert_eq!(compute_backoff_delay_ms(100, 2), 400);
         assert_eq!(compute_backoff_delay_ms(u64::MAX, 20), u64::MAX);
+    }
+
+    #[test]
+    fn the_pause_is_counted_from_the_end_of_a_read() {
+        let limiter = MonitorRateLimiter::new(60_000);
+        limiter.wait_turn("M");
+        thread::sleep(Duration::from_millis(20));
+        let before = limiter.compute_wait_duration("M");
+        limiter.finished("M");
+        assert!(limiter.compute_wait_duration("M") > before);
     }
 
     #[test]

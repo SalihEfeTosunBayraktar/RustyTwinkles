@@ -8,10 +8,13 @@ use crate::backend::ddc_ci::{
     write_ddc_contrast, write_ddc_power,
 };
 use crate::backend::ddc_helpers::MonitorRateLimiter;
+use crate::backend::ddc_raw::raw_report;
+use crate::backend::ddc_reading::ReadingMemory;
+use crate::backend::ddc_vcp::DdcFeature;
 use crate::backend::display_config::query_active_displays;
 use crate::backend::instance_id::instance_ids_match;
 use crate::backend::lcd_ioctl::{read_lcd_brightness, write_lcd_brightness};
-use crate::backend::merge::{merge_discovered_monitors, DiscoveredMonitor, MonitorRoute};
+use crate::backend::merge::{internal_gdi_names, merge_discovered_monitors, DiscoveredMonitor, MonitorRoute};
 use crate::backend::merge_offline::keep_offline_monitors;
 use crate::backend::windows_power::{current_gdi_name, keep_switched_off, probe_skip_names};
 use crate::backend::wmi_brightness::{query_wmi_brightness, set_wmi_brightness};
@@ -26,6 +29,8 @@ use crate::ports::DisplayBackend;
 pub struct WindowsDisplayBackend {
     timing: TimingConfig,
     limiter: MonitorRateLimiter,
+    // DDC/CI ile bilinen değerler / Values known over DDC/CI
+    memory: ReadingMemory,
     routes: RwLock<HashMap<MonitorId, MonitorRoute>>,
     last_known: RwLock<Vec<DiscoveredMonitor>>,
     // Kapattığımız ekranlar; keşif onlara dokunmaz / Displays we switched off; discovery leaves them alone
@@ -38,6 +43,7 @@ impl WindowsDisplayBackend {
         Self {
             timing,
             limiter,
+            memory: ReadingMemory::default(),
             routes: RwLock::new(HashMap::new()),
             last_known: RwLock::new(Vec::new()),
             off: RwLock::new(HashSet::new()),
@@ -48,6 +54,12 @@ impl WindowsDisplayBackend {
     // Re-scans active display topology and updates the internal monitor route table
     pub fn refresh(&self) -> Result<Vec<MonitorInfo>, AppError> {
         self.discover_monitors()
+    }
+
+    // --probe için ham yanıtlar (yalnız okuma) / Raw replies for --probe (reads only)
+    pub fn raw_ddc_report(&self) -> String {
+        let targets = query_active_displays().unwrap_or_default();
+        raw_report(&internal_gdi_names(&targets), &self.timing, &self.limiter)
     }
 
     fn resolve_route(&self, id: &MonitorId) -> Result<MonitorRoute, AppError> {
@@ -107,7 +119,8 @@ impl DisplayBackend for WindowsDisplayBackend {
         let previous = self.last_known.read().map(|g| g.clone()).unwrap_or_default();
         let off = self.off.read().map(|g| g.clone()).unwrap_or_default();
         let skip_gdi = probe_skip_names(&targets, &previous, &off);
-        let ddc_samples = probe_ddc_monitors(&skip_gdi, &self.timing, &self.limiter);
+        self.memory.track_owners(&targets);
+        let ddc_samples = probe_ddc_monitors(&skip_gdi, &self.timing, &self.limiter, &self.memory);
         let mut merged = merge_discovered_monitors(&targets, &wmi_samples, lcd_fallback, &ddc_samples);
         keep_offline_monitors(&targets, &previous, &mut merged);
         keep_switched_off(&previous, &off, &mut merged);
@@ -129,7 +142,7 @@ impl DisplayBackend for WindowsDisplayBackend {
             MonitorRoute::Wmi { instance_name } => read_wmi_or_lcd(&instance_name, self.timing.wmi_timeout_ms)?,
             MonitorRoute::LcdIoctl => read_lcd_brightness()?,
             MonitorRoute::DdcCi { gdi_device_name } => {
-                read_ddc_brightness(&gdi_device_name, &self.timing, &self.limiter)?
+                read_ddc_brightness(&gdi_device_name, &self.timing, &self.limiter, &self.memory)?
             }
         };
         Ok(BrightnessLevel::clamped(raw, PERCENT_MIN, PERCENT_MAX))
@@ -148,7 +161,7 @@ impl DisplayBackend for WindowsDisplayBackend {
             }
             MonitorRoute::LcdIoctl => write_lcd_brightness(value),
             MonitorRoute::DdcCi { gdi_device_name } => {
-                write_ddc_brightness(&gdi_device_name, value, &self.timing, &self.limiter)
+                write_ddc_brightness(&gdi_device_name, value, &self.timing, &self.limiter, &self.memory)
             }
         }
     }
@@ -181,6 +194,15 @@ impl DisplayBackend for WindowsDisplayBackend {
         }
     }
 
+    fn reads_false_zero(&self, id: &MonitorId) -> bool {
+        match self.lookup_cached_route(id) {
+            Some(MonitorRoute::DdcCi { gdi_device_name }) => {
+                self.memory.zero_is_false(&gdi_device_name, DdcFeature::Brightness)
+            }
+            _ => false,
+        }
+    }
+
     fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {
         query_active_displays()?.into_iter().map(|t| MonitorId::new(t.normalized_id)).collect()
     }
@@ -189,7 +211,7 @@ impl DisplayBackend for WindowsDisplayBackend {
         let route = self.resolve_route(id)?;
         match route {
             MonitorRoute::DdcCi { gdi_device_name } => Ok(
-                read_ddc_contrast(&gdi_device_name, &self.timing, &self.limiter)?
+                read_ddc_contrast(&gdi_device_name, &self.timing, &self.limiter, &self.memory)?
                     .map(|raw| BrightnessLevel::clamped(raw, PERCENT_MIN, PERCENT_MAX)),
             ),
             MonitorRoute::Wmi { .. } | MonitorRoute::LcdIoctl => Ok(None),
@@ -200,7 +222,7 @@ impl DisplayBackend for WindowsDisplayBackend {
         let route = self.resolve_route(id)?;
         match route {
             MonitorRoute::DdcCi { gdi_device_name } => {
-                write_ddc_contrast(&gdi_device_name, level.value(), &self.timing, &self.limiter)
+                write_ddc_contrast(&gdi_device_name, level.value(), &self.timing, &self.limiter, &self.memory)
             }
             MonitorRoute::Wmi { .. } | MonitorRoute::LcdIoctl => Err(AppError::BrightnessWrite {
                 monitor: id.to_string(),

@@ -28,6 +28,8 @@ mod coordinator_startup_tests;
 #[cfg(test)]
 mod coordinator_tests;
 #[cfg(test)]
+mod coordinator_zero_tests;
+#[cfg(test)]
 mod idle_tests;
 #[cfg(test)]
 mod ramp_tests;

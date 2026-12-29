@@ -170,14 +170,15 @@ pub fn run_app(bundle: ConfigBundle) -> Result<(), AppError> {
     run_flyout_loop(bundle, coordinator, scheduler, watcher, display_rx)
 }
 
-// --probe bayrağı için donanım monitörlerini JSON olarak yazdırır ve çıkar
-// Discovers monitors and prints JSON output for the headless --probe CLI flag
+// --probe bayrağı için monitörleri JSON olarak, ardından ham DDC/CI yanıtlarını yazdırır ve çıkar
+// Discovers monitors, prints them as JSON and then the raw DDC/CI replies, for the headless --probe CLI flag
 pub fn run_probe(bundle: &ConfigBundle) -> Result<(), AppError> {
     let backend = WindowsDisplayBackend::new(bundle.app.timing.clone());
     let monitors = backend.discover_monitors()?;
     let json = serde_json::to_string_pretty(&monitors)
         .map_err(|err| AppError::Ui(format!("failed to serialize probe result: {err}")))?;
     println!("{json}");
+    print!("{}", backend.raw_ddc_report());
     Ok(())
 }
 

@@ -17,6 +17,11 @@ pub trait DisplayBackend: Send + Sync {
         false
     }
 
+    // Yazılan değere rağmen parlaklığını 0 bildiren ekranlarda true / True for a display that reports brightness 0 whatever was written
+    fn reads_false_zero(&self, _id: &MonitorId) -> bool {
+        false
+    }
+
     // Windows'un şu an görüntü verdiği ekranlar; bilinmiyorsa boş / Displays Windows is driving now; empty when unknown
     fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {
         Ok(Vec::new())

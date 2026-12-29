@@ -13,21 +13,26 @@ const VCP_CODE_LUMINANCE: u8 = 0x10;
 const VCP_CODE_CONTRAST: u8 = 0x12;
 const DEFAULT_VCP_MAX: u32 = 100;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum DdcFeature {
     Brightness,
     Contrast,
 }
 
 impl DdcFeature {
-    fn vcp_code(self) -> u8 {
+    pub(crate) fn vcp_code(self) -> u8 {
         match self {
             Self::Brightness => VCP_CODE_LUMINANCE,
             Self::Contrast => VCP_CODE_CONTRAST,
         }
     }
 
-    fn read_high_level(self, handle: HANDLE) -> Option<u8> {
+    pub(crate) fn read_high_level(self, handle: HANDLE) -> Option<u8> {
+        self.read_high_level_raw(handle).map(|(min, cur, max)| scale_range_to_percent(cur, min, max))
+    }
+
+    // Ham (min, güncel, max) yanıtı / The raw (min, current, max) reply
+    pub(crate) fn read_high_level_raw(self, handle: HANDLE) -> Option<(u32, u32, u32)> {
         let (mut min_v, mut cur_v, mut max_v) = (0u32, 0u32, 0u32);
         // SAFETY: High-level DXVA2 call on a live physical monitor handle from PhysicalMonitorsGuard.
         let ok = unsafe {
@@ -36,7 +41,7 @@ impl DdcFeature {
                 Self::Contrast => GetMonitorContrast(handle, &mut min_v, &mut cur_v, &mut max_v),
             }
         };
-        (ok != 0).then(|| scale_range_to_percent(cur_v, min_v, max_v))
+        (ok != 0).then_some((min_v, cur_v, max_v))
     }
 
     fn write_high_level(self, handle: HANDLE, percent: u8) -> bool {
@@ -67,6 +72,16 @@ fn high_level_target(read_ok: bool, percent: u8, min: u32, max: u32) -> Option<u
     (max > min).then(|| scale_percent_to_range(percent, min, max))
 }
 
+// Ham VCP yanıtı (güncel, max) / The raw VCP reply (current, max)
+pub(crate) fn read_vcp_raw(handle: HANDLE, feature: DdcFeature) -> Option<(u32, u32)> {
+    let (mut current, mut max) = (0u32, 0u32);
+    // SAFETY: Handle is owned by PhysicalMonitorsGuard for the duration of this call.
+    let ok = unsafe {
+        GetVCPFeatureAndVCPFeatureReply(handle, feature.vcp_code(), None, &mut current, Some(&mut max))
+    };
+    (ok != 0).then_some((current, max))
+}
+
 // Önce VCP kodu ile okur; başarısız olursa yüksek seviye DXVA2 çağrısına düşer
 // Reads via VCP feature code first, falling back to high-level DXVA2 on failure
 pub(crate) fn read_handle_feature(
@@ -74,12 +89,7 @@ pub(crate) fn read_handle_feature(
     feature: DdcFeature,
     label: &str,
 ) -> Result<u8, AppError> {
-    let (mut current, mut max) = (0u32, 0u32);
-    // SAFETY: Handle is owned by PhysicalMonitorsGuard for the duration of this call.
-    let vcp_ok = unsafe {
-        GetVCPFeatureAndVCPFeatureReply(handle, feature.vcp_code(), None, &mut current, Some(&mut max))
-    };
-    if vcp_ok != 0 && max > 0 {
+    if let Some((current, max)) = read_vcp_raw(handle, feature).filter(|(_, max)| *max > 0) {
         return Ok(scale_range_to_percent(current, 0, max));
     }
     if let Some(hl) = feature.read_high_level(handle) {

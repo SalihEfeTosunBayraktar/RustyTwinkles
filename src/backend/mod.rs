@@ -8,6 +8,8 @@ pub mod ddc_ci;
 mod ddc_handles;
 pub mod ddc_helpers;
 mod ddc_power;
+mod ddc_raw;
+mod ddc_reading;
 mod ddc_vcp;
 pub mod display_config;
 pub mod fallback_names;

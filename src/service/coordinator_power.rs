@@ -237,11 +237,20 @@ impl BrightnessCoordinator {
         };
         let (level, attempts): (BrightnessLevel, u32) = (info.brightness, *attempts);
         let idx = self.find_monitor_idx(id)?;
-        let Err(err) = self.backend.set_brightness(id, level) else {
-            self.power.held.remove(id);
-            self.monitors[idx].brightness = level;
-            self.monitors[idx].status = MonitorStatus::Online;
-            return Ok(());
+        // Saklı 0 yanlış okunmuş olabilir: yazılmaz, ekranın kendi değeri okunur / A held 0 may be a misread: read the display's own value instead of writing it
+        let restored = if level.value() == 0 {
+            self.backend.get_brightness(id)
+        } else {
+            self.backend.set_brightness(id, level).map(|()| level)
+        };
+        let err = match restored {
+            Ok(level) => {
+                self.power.held.remove(id);
+                self.monitors[idx].brightness = level;
+                self.monitors[idx].status = MonitorStatus::Online;
+                return Ok(());
+            }
+            Err(err) => err,
         };
         warn!(monitor = %id, error = %err, "display not ready after switching on");
         let tried = self.config.power.wake_attempts.saturating_sub(attempts) + 1;
