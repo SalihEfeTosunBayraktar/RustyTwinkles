@@ -8,7 +8,7 @@ use windows::Win32::Foundation::HANDLE;
 use crate::backend::ddc_handles::{
     enumerate_hmonitors, find_hmonitor_by_gdi, PhysicalMonitorsGuard,
 };
-use crate::backend::ddc_helpers::{retry_with_backoff, MonitorRateLimiter};
+use crate::backend::ddc_helpers::{compute_backoff_delay_ms, retry_with_backoff, MonitorRateLimiter};
 use crate::backend::ddc_power::{lacks_power_mode, reads_off, write_handle_power};
 use crate::backend::ddc_reading::{ReadingMemory, Reread};
 use crate::backend::ddc_vcp::{read_handle_feature, write_handle_feature, DdcFeature};
@@ -99,8 +99,12 @@ pub(crate) fn write_ddc_power(
 ) -> Result<(), AppError> {
     // Kapatmadan önce monitör güç modunu reddediyor mu bakılır; açarken okuma yapılmaz (yanıt vermeyebilir)
     // Before switching off, check the monitor does not reject power mode; switching on reads nothing (it may not answer)
-    if !on && with_physical_handle(gdi_device_name, limiter, false, |phys| Ok(lacks_power_mode(phys.hPhysicalMonitor)))? {
-        return Err(AppError::PowerUnsupported { monitor: gdi_device_name.to_string() });
+    if !on {
+        let lacks = with_physical_handle(gdi_device_name, limiter, false, |phys| Ok(lacks_power_mode(phys.hPhysicalMonitor)))?;
+        limiter.finished(gdi_device_name);
+        if lacks {
+            return Err(AppError::PowerUnsupported { monitor: gdi_device_name.to_string() });
+        }
     }
     retry_with_backoff(timing.ddc_retry_count, timing.ddc_retry_base_ms, |_| {
         with_physical_handle(gdi_device_name, limiter, true, |phys| {
@@ -157,9 +161,11 @@ fn write_ddc_feature(
     memory: &ReadingMemory,
 ) -> Result<(), AppError> {
     let clamped = percent.min(PERCENT_MAX);
-    retry_with_backoff(timing.ddc_retry_count, timing.ddc_retry_base_ms, |_| {
+    retry_with_backoff(timing.ddc_retry_count, timing.ddc_retry_base_ms, |attempt| {
+        // Her denemede komutlar arası bekleme uzar / Each retry leaves a longer gap between commands
+        let gap = Duration::from_millis(compute_backoff_delay_ms(timing.ddc_min_interval_ms, attempt));
         with_physical_handle(gdi_device_name, limiter, true, |phys| {
-            write_handle_feature(phys.hPhysicalMonitor, feature, clamped, gdi_device_name)?;
+            write_handle_feature(phys.hPhysicalMonitor, feature, clamped, gap, gdi_device_name)?;
             let mut reader = HandleReader { handle: phys.hPhysicalMonitor, feature, gdi: gdi_device_name, timing, limiter };
             memory.wrote(gdi_device_name, feature, clamped, &mut reader);
             Ok(())
