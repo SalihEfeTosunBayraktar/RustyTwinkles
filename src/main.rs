@@ -3,9 +3,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tracing::error;
+use tracing_subscriber::prelude::*;
 use tracing_subscriber::EnvFilter;
 
 use rusty_twinkles::config::ConfigBundle;
+use rusty_twinkles::diagnostics::event_log::RecentEvents;
 use rusty_twinkles::fatal_log::log_fatal;
 use rusty_twinkles::ui::{run_app, run_probe};
 
@@ -39,5 +41,8 @@ fn main() {
 
 fn init_tracing() {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
-    tracing_subscriber::fmt().with_env_filter(filter).init();
+    tracing_subscriber::registry()
+        .with(tracing_subscriber::fmt::layer().with_filter(filter))
+        .with(RecentEvents)
+        .init();
 }

@@ -50,6 +50,7 @@ pub fn execute_command(
         UiCommand::Profile(cmd) => crate::ui::worker_profiles::execute_profile(&cmd, coordinator),
         UiCommand::Preset(cmd) => crate::ui::worker_presets::execute_preset(cmd, coordinator),
         UiCommand::Setting(change) => crate::ui::worker_settings::execute_setting(change, coordinator, scheduler),
+        UiCommand::CreateBugReport { skip_notice } => crate::ui::worker_bug_report::execute(skip_notice, coordinator),
         UiCommand::DetectLocation | UiCommand::Shutdown => Ok(()),
     }
 }

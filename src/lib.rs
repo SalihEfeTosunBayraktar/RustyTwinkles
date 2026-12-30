@@ -1,5 +1,6 @@
 pub mod backend;
 pub mod config;
+pub mod diagnostics;
 pub mod fatal_log;
 pub mod migration;
 pub mod model;

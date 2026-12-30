@@ -65,6 +65,12 @@
       <sub><strong>Ekran Aç/Kapa</strong> &mdash; Harici monitörün simgesine tıkla, ekran kapansın ya da açılsın</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="assets/screenshots/bug-report.png" alt="Hata raporu" width="640" /><br />
+      <sub><strong>Hata Raporu</strong> &mdash; Dosya oluşmadan önce içine neler gireceğini gösterir</sub>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -89,6 +95,8 @@ Windows'ta laptop + harici monitör kurulumlarında parlaklık araçları iki kr
 Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kuralları, adlandırılmış parlaklık + kontrast ön ayarları (panelde ve tepsi menüsünde), uygulamaya özel parlaklık kuralları (istenirse yalnız tam ekranda) ve boşta karartma.
 
 **Ekran güç anahtarı:** harici monitörün adının yanındaki simge, ekranı DDC/CI üzerinden (VCP `0xD6`) kapatıp açar. Açık kalan tek ekran kapatılamaz; uygulamanın kapattığı ekranlar çıkışta geri açılır. Her monitör bunu desteklemez, bazıları kapandıktan sonra komut dinlemez: monitörün kendi güç düğmesi her zaman çalışır.
+
+**Hata raporu:** bir şey çalışmazsa **Ayarlar > Genel > Hata raporu**'nu seçip oluşan `.txt` dosyasını [issue](https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/issues)'nuza ekleyin. Dosyada uygulama ve Windows sürümü, monitörleriniz ve verdikleri yanıtlar, son olaylar ve hata kodları bulunur. Adınız, seri numaraları, konumunuz ve uygulama adlarınız girmez; uygulama dosyayı kendiliğinden göndermez.
 
 ---
 

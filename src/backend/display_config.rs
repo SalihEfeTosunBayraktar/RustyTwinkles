@@ -1,15 +1,21 @@
 use std::collections::HashSet;
+use std::fmt::Write as _;
 use std::mem::size_of;
 
 use windows::Win32::Devices::Display::{
     DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig,
     DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
     DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_MODE_INFO,
-    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EMBEDDED, DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INTERNAL,
+    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EMBEDDED, DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EXTERNAL,
+    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_USB_TUNNEL, DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DVI,
+    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_HD15, DISPLAYCONFIG_OUTPUT_TECHNOLOGY_HDMI,
+    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INDIRECT_WIRED, DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INTERNAL,
     DISPLAYCONFIG_OUTPUT_TECHNOLOGY_LVDS, DISPLAYCONFIG_OUTPUT_TECHNOLOGY_UDI_EMBEDDED,
     DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME, DISPLAYCONFIG_TARGET_DEVICE_NAME,
     DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY, QDC_ONLY_ACTIVE_PATHS,
 };
+use windows::core::PCWSTR;
+use windows::Win32::Graphics::Gdi::{EnumDisplayDevicesW, DISPLAY_DEVICEW};
 use windows::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS, WIN32_ERROR};
 
 use crate::backend::instance_id::{normalize_instance_id, resolve_display_name};
@@ -179,6 +185,45 @@ fn query_source_name(path: &DISPLAYCONFIG_PATH_INFO) -> Option<String> {
         Some(utf16_slice_to_string(&info.viewGdiDeviceName))
     } else {
         None
+    }
+}
+
+// Hata raporu için ekran başına bir satır: GDI adı, model, bağlantı, ekran kartı
+// One line per display for a bug report: GDI name, model, connection, graphics card
+pub(crate) fn describe_displays() -> String {
+    let adapters = adapter_names();
+    let mut out = String::from("displays (GDI name | model | connection | graphics card)\n");
+    for path in fetch_active_paths().unwrap_or_default() {
+        let (Some(info), Some(target)) = (build_target_info(&path), query_target_name(&path)) else { continue };
+        let adapter = adapters.iter().find(|(gdi, _)| *gdi == info.gdi_device_name).map_or("?", |(_, name)| name.as_str());
+        let connection = connection_name(target.outputTechnology);
+        let _ = writeln!(out, "{} | {} | {connection} | {adapter}", info.gdi_device_name, info.friendly_name);
+    }
+    out
+}
+
+fn adapter_names() -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    loop {
+        let mut device = DISPLAY_DEVICEW { cb: size_of::<DISPLAY_DEVICEW>() as u32, ..Default::default() };
+        // SAFETY: cb matches the structure; a null name lists the display adapters by index.
+        if !unsafe { EnumDisplayDevicesW(PCWSTR::null(), out.len() as u32, &mut device, 0) }.as_bool() {
+            return out;
+        }
+        out.push((utf16_slice_to_string(&device.DeviceName), utf16_slice_to_string(&device.DeviceString)));
+    }
+}
+
+fn connection_name(tech: DISPLAYCONFIG_VIDEO_OUTPUT_TECHNOLOGY) -> String {
+    match tech {
+        t if is_internal_technology(t) => "internal".to_string(),
+        DISPLAYCONFIG_OUTPUT_TECHNOLOGY_HDMI => "HDMI".to_string(),
+        DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EXTERNAL => "DisplayPort".to_string(),
+        DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_USB_TUNNEL => "DisplayPort over USB4".to_string(),
+        DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DVI => "DVI".to_string(),
+        DISPLAYCONFIG_OUTPUT_TECHNOLOGY_HD15 => "VGA".to_string(),
+        DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INDIRECT_WIRED => "USB adapter or dock".to_string(),
+        other => format!("other ({})", other.0),
     }
 }
 

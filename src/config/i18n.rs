@@ -183,6 +183,7 @@ pub struct LocaleBundle {
     pub status: StatusStrings,
     pub schedule_page: SchedulePageStrings,
     pub idle_page: IdlePageStrings,
+    pub bug_report: crate::config::BugReportStrings,
 }
 
 impl LocaleBundle {

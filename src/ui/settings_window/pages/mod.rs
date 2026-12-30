@@ -1,5 +1,8 @@
 pub mod app_profiles;
 mod app_profiles_target;
+mod bug_report;
+#[cfg(test)]
+mod bug_report_tests;
 mod collapse;
 mod general;
 mod idle_dimming;

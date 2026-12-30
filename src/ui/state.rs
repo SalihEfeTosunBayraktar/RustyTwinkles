@@ -79,6 +79,8 @@ pub enum UiCommand {
     Setting(SettingChange),
     // Windows konumunu algıla; ayarlar penceresi yakalar, işçiye ulaşmaz / Detect the Windows location; the settings window intercepts it
     DetectLocation,
+    // Hata raporu dosyası oluştur; skip_notice "bir daha sorma" tercihidir / Create the bug report file; skip_notice is the "don't ask again" choice
+    CreateBugReport { skip_notice: bool },
     Shutdown,
 }
 

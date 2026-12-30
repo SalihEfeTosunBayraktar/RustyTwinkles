@@ -86,6 +86,8 @@ pub struct UserSettings {
     pub idle: IdleSettings,
     // Saat bazlı parlaklık ana anahtarı; eski dosyalarda açık sayılır / Master switch for time-based brightness; on for older files
     pub time_based_enabled: bool,
+    // Hata raporundan önce toplananlar bir daha gösterilmesin / Do not show what a bug report collects again
+    pub skip_bug_report_notice: bool,
 }
 
 impl Default for UserSettings {
@@ -110,6 +112,7 @@ impl UserSettings {
             ramp_minutes: None,
             idle: IdleSettings::default(),
             time_based_enabled: true,
+            skip_bug_report_notice: false,
         }
     }
 }

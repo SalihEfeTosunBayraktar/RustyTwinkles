@@ -3,6 +3,7 @@ use crate::model::{Language, ThemeMode};
 use crate::ui::settings_window::page::{
     ActionCtx, CardSpec, ControlId, ControlKind, ControlSpec, PageCtx, PageItem, SettingsPage,
 };
+use crate::ui::settings_window::pages::bug_report;
 use crate::ui::state::UiCommand;
 
 const GLYPH_GENERAL: &str = "\u{E713}";
@@ -18,7 +19,7 @@ const LANGUAGE: ControlId = ControlId(3);
 const THEMES: [ThemeMode; 3] = [ThemeMode::System, ThemeMode::Light, ThemeMode::Dark];
 const LANGUAGES: [Language; 2] = [Language::Tr, Language::En];
 
-// Genel: otomatik başlatma, tema, dil / General: autostart, theme, language
+// Genel: otomatik başlatma, tema, dil, hata raporu / General: autostart, theme, language, bug report
 pub struct GeneralPage;
 
 impl SettingsPage for GeneralPage {
@@ -35,6 +36,9 @@ impl SettingsPage for GeneralPage {
     }
 
     fn items(&self, ctx: &PageCtx<'_>) -> Vec<PageItem> {
+        if let Some(notice) = bug_report::notice_items(ctx) {
+            return notice;
+        }
         let (s, w, settings) = (&ctx.locale.settings, &ctx.locale.settings_window, &ctx.snapshot.settings);
         let autostart = card(GLYPH_AUTOSTART, &s.autostart_label, &s.autostart_description, AUTOSTART,
             ControlKind::Toggle { on: settings.autostart });
@@ -48,7 +52,7 @@ impl SettingsPage for GeneralPage {
             labels: lang_labels,
             selected: LANGUAGES.iter().position(|l| *l == settings.language),
         });
-        vec![autostart, theme, language]
+        vec![autostart, theme, language, bug_report::entry_card(ctx)]
     }
 
     fn activate(&self, id: ControlId, option: usize, ctx: &mut ActionCtx<'_>) {
@@ -56,7 +60,10 @@ impl SettingsPage for GeneralPage {
             AUTOSTART => Some(UiCommand::SetAutostart(!ctx.snapshot.settings.autostart)),
             THEME => THEMES.get(option).map(|t| UiCommand::SetTheme(*t)),
             LANGUAGE => LANGUAGES.get(option).map(|l| UiCommand::SetLanguage(*l)),
-            _ => None,
+            other => {
+                bug_report::activate(other, ctx);
+                None
+            }
         };
         ctx.commands.extend(cmd);
     }

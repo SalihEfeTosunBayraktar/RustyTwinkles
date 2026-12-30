@@ -54,6 +54,7 @@ pub mod window_win32;
 pub mod worker;
 pub mod worker_coalesce;
 pub mod worker_commands;
+mod worker_bug_report;
 pub mod foreground;
 pub mod window_foreground;
 pub mod worker_presets;

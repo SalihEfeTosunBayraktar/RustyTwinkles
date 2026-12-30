@@ -65,6 +65,12 @@
       <sub><strong>Screen Power Switch</strong> &mdash; Click an external monitor's icon to turn it off or on</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" colspan="2">
+      <img src="assets/screenshots/bug-report.png" alt="Bug report" width="640" /><br />
+      <sub><strong>Bug Report</strong> &mdash; Shows what goes into the file before it is created</sub>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -89,6 +95,8 @@ Most Windows brightness tools break on hybrid laptop + external monitor setups: 
 Also in the Settings window: sunrise/sunset schedule entries with a smooth transition, named brightness + contrast presets (panel and tray menu), per-app brightness rules (optionally only while full screen) and idle dimming.
 
 **Screen power switch:** the icon next to an external monitor's name turns that screen off and on over DDC/CI (VCP `0xD6`). The only display that is on cannot be switched off, and whatever the app switched off is switched back on when it exits. Not every monitor supports this, and some stop listening once they are off: the monitor's own power button always works.
+
+**Bug report:** if something doesn't work, choose **Settings > General > Bug report** and attach the `.txt` file it creates to your [issue](https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/issues). It holds the app and Windows versions, your monitors and their replies, and recent events with error codes. It leaves out your name, serial numbers, location and app names, and the app never sends it on its own.
 
 ---
 
@@ -142,6 +150,7 @@ src/
   config/    # Embedded TOML defaults + optional disk overrides (app, theme, EN/TR locales)
   ports.rs   # Dependency-injected traits (DisplayBackend, SettingsRepository, AutostartGateway, Clock)
   backend/   # Win32 DisplayConfig, COM WMI, LCD IOCTL, DXVA2 DDC/CI, power/hotplug watcher
+  diagnostics/ # Bug report file: recent events, monitor replies, removal of personal data
   service/   # BrightnessCoordinator, TimeOfDayScheduler, WindowsAutostartGateway, FileSettingsRepository
   ui/        # Win32 flyout, Direct2D1/DirectWrite renderer, Fluent icons, tray wheel hook, async worker
 ```

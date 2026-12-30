@@ -31,6 +31,11 @@ pub trait DisplayBackend: Send + Sync {
         Ok(Vec::new())
     }
 
+    // Hata raporu için ekran listesi ve ham yanıtlar (yalnız okuma) / Display list and raw replies for a bug report (reads only)
+    fn hardware_report(&self) -> String {
+        String::new()
+    }
+
     // Kontrast yalnızca DDC/CI destekli monitörlerde bulunur; varsayılan olarak desteklenmez
     // Contrast is only available on DDC/CI-capable monitors; unsupported by default
     fn get_contrast(&self, _id: &MonitorId) -> Result<Option<BrightnessLevel>, AppError> {

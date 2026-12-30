@@ -79,6 +79,10 @@ impl BrightnessCoordinator {
         &self.settings
     }
 
+    pub fn hardware_report(&self) -> String {
+        self.backend.hardware_report()
+    }
+
     pub fn config(&self) -> &AppConfig {
         &self.config
     }

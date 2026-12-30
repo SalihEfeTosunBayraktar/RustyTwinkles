@@ -11,7 +11,7 @@ use crate::backend::ddc_helpers::MonitorRateLimiter;
 use crate::backend::ddc_raw::raw_report;
 use crate::backend::ddc_reading::ReadingMemory;
 use crate::backend::ddc_vcp::DdcFeature;
-use crate::backend::display_config::query_active_displays;
+use crate::backend::display_config::{describe_displays, query_active_displays};
 use crate::backend::instance_id::instance_ids_match;
 use crate::backend::lcd_ioctl::{read_lcd_brightness, write_lcd_brightness};
 use crate::backend::merge::{internal_gdi_names, merge_discovered_monitors, DiscoveredMonitor, MonitorRoute};
@@ -205,6 +205,13 @@ impl DisplayBackend for WindowsDisplayBackend {
 
     fn recall(&self, levels: &RememberedLevels) {
         self.memory.recall(levels);
+    }
+
+    fn hardware_report(&self) -> String {
+        let targets = query_active_displays().unwrap_or_default();
+        let previous = self.last_known.read().map(|g| g.clone()).unwrap_or_default();
+        let off = self.off.read().map(|g| g.clone()).unwrap_or_default();
+        describe_displays() + &raw_report(&probe_skip_names(&targets, &previous, &off), &self.timing, &self.limiter)
     }
 
     fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {
