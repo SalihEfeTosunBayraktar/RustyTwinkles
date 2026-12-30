@@ -1,5 +1,5 @@
-use std::fs::{self, File};
-use std::io::{self, Write};
+use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use tracing::warn;
@@ -7,11 +7,11 @@ use tracing::warn;
 use crate::config::AppConfig;
 use crate::model::{AppError, UserSettings};
 use crate::ports::SettingsRepository;
+use crate::service::atomic_file::write_atomic;
 
-// Windows kullanıcı veri dizini ortam değişkeni ve geçici dosya uzantısı
-// Windows user data directory env var and atomic write temp extension
+// Windows kullanıcı veri dizini ortam değişkeni ve bozuk dosya uzantısı
+// Windows user data directory env var and corrupt file extension
 const APPDATA_ENV_VAR: &str = "APPDATA";
-const TEMP_FILE_SUFFIX: &str = "tmp";
 const CORRUPT_FILE_SUFFIX: &str = "bad";
 // Bazı düzenleyicilerin dosya başına eklediği UTF-8 işareti / UTF-8 mark some editors put first
 const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
@@ -48,17 +48,6 @@ impl FileSettingsRepository {
         &self.path
     }
 
-    // Aynı dizinde geçici dosya üreterek atomik yeniden adlandırmayı garanti eder
-    // Places temp file in the same directory so rename stays atomic on the same volume
-    fn temp_path(&self) -> Result<PathBuf, AppError> {
-        let file_name = self
-            .path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .ok_or_else(|| AppError::Storage("settings path must end with a file name".into()))?;
-        Ok(self.path.with_file_name(format!("{file_name}.{TEMP_FILE_SUFFIX}")))
-    }
-
     // Bozuk dosyayı `.bad` olarak kenara alır (eskisinin üzerine yazar) ve varsayılanlarla devam edilir
     // Moves an unparsable file aside as `.bad` (overwriting an older one) so startup continues with defaults
     fn quarantine_corrupt_file(&self, parse_err: &serde_json::Error) {
@@ -71,17 +60,6 @@ impl FileSettingsRepository {
         if let Err(err) = fs::rename(&self.path, &bad_path) {
             warn!(error = %err, "failed to move corrupt settings file aside");
         }
-    }
-
-    fn ensure_parent_dir(&self) -> Result<(), AppError> {
-        if let Some(parent) = self.path.parent() {
-            if !parent.as_os_str().is_empty() {
-                fs::create_dir_all(parent).map_err(|err| {
-                    AppError::Storage(format!("failed to create settings directory: {err}"))
-                })?;
-            }
-        }
-        Ok(())
     }
 }
 
@@ -106,32 +84,9 @@ impl SettingsRepository for FileSettingsRepository {
     }
 
     fn save(&self, settings: &UserSettings) -> Result<(), AppError> {
-        self.ensure_parent_dir()?;
         let payload = serde_json::to_string_pretty(settings)
             .map_err(|err| AppError::Storage(format!("failed to serialize settings: {err}")))?;
-        let tmp_path = self.temp_path()?;
-
-        // Önce geçici dosyaya yazıp diske eşitle, sonra hedef dosyanın üzerine taşı
-        // Write and fsync temp file first so crashes never leave half-written JSON
-        let write_result = (|| -> io::Result<()> {
-            let mut file = File::create(&tmp_path)?;
-            file.write_all(payload.as_bytes())?;
-            file.sync_all()?;
-            Ok(())
-        })();
-        if let Err(err) = write_result {
-            let _ = fs::remove_file(&tmp_path);
-            return Err(AppError::Storage(format!(
-                "failed to write temp settings file: {err}"
-            )));
-        }
-
-        if let Err(err) = fs::rename(&tmp_path, &self.path) {
-            let _ = fs::remove_file(&tmp_path);
-            return Err(AppError::Storage(format!(
-                "failed to atomically replace settings file: {err}"
-            )));
-        }
-        Ok(())
+        write_atomic(&self.path, payload.as_bytes())
+            .map_err(|err| AppError::Storage(format!("failed to write settings file: {err}")))
     }
 }

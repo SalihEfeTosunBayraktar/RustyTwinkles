@@ -70,6 +70,7 @@ pub(crate) fn run_worker(
         }
         poll_periodic_tasks(&mut coordinator, &mut scheduler, &display_events, &mut poll, &snapshot, &notifier);
     }
+    coordinator.commit_memory();
 }
 
 // Zamanlanmış uygulama hatasını yutmak yerine günlüğe yazar / Logs schedule apply errors instead of dropping them
@@ -106,6 +107,7 @@ fn poll_periodic_tasks(
     if poll.transitions.poll(coordinator) {
         publish(snapshot, coordinator, false, None, notifier);
     }
+    coordinator.tick_memory(Instant::now());
     if poll.last_schedule_check.elapsed() >= poll.schedule_interval {
         poll.last_schedule_check = Instant::now();
         if apply_schedule_logged(coordinator, scheduler) {

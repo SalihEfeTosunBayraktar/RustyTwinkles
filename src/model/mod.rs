@@ -13,7 +13,7 @@ pub mod settings;
 pub use error::AppError;
 pub use monitor::{
     BrightnessLevel, MonitorBackend, MonitorId, MonitorInfo, MonitorStatus, PERCENT_MAX,
-    PERCENT_MIN,
+    PERCENT_MIN, RememberedLevels,
 };
 pub use app_profile::{AppProfile, ProfileCommand, ProfileTarget};
 pub use running_app::RunningApp;

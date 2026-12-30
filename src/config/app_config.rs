@@ -22,6 +22,8 @@ pub struct AppMetaConfig {
     pub default_theme: ThemeMode,
     pub registry_run_key: String,
     pub settings_filename: String,
+    #[serde(default = "default_state_filename")]
+    pub state_filename: String,
 }
 
 // Parlaklık sınırları ve klavye adımı / Brightness bounds and keyboard step
@@ -39,6 +41,14 @@ fn default_stale_refresh_secs() -> u64 {
 
 fn default_wmi_timeout_ms() -> u32 {
     3000
+}
+
+fn default_state_filename() -> String {
+    "state.json".to_string()
+}
+
+fn default_remember_settle_ms() -> u64 {
+    2000
 }
 
 // Ayarlar penceresi giriş başına 1000 kimlik ayırır; sınır bunun altında kalmalı / The settings window reserves 1000 control ids per entry kind, so the cap stays below that
@@ -60,6 +70,8 @@ pub struct TimingConfig {
     pub stale_refresh_secs: u64,
     #[serde(default = "default_wmi_timeout_ms")]
     pub wmi_timeout_ms: u32,
+    #[serde(default = "default_remember_settle_ms")]
+    pub remember_settle_ms: u64,
 }
 
 // Açılır pencere geometri sabitleri / Flyout window layout geometry

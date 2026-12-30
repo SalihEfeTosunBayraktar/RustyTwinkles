@@ -7,6 +7,7 @@ use crate::model::{
     AppError, BrightnessLevel, MonitorId, MonitorInfo, MonitorStatus, UserSettings,
 };
 use crate::ports::{AutostartGateway, DisplayBackend, SettingsRepository};
+use crate::service::coordinator_memory::MemoryState;
 use crate::service::coordinator_settings::repair_autostart;
 use crate::service::coordinator_power::PowerState;
 use crate::service::coordinator_profiles::ProfileState;
@@ -30,6 +31,8 @@ pub struct BrightnessCoordinator {
     pub(super) profiles: ProfileState,
     // Kapatılan ekranlar (Q53) / Switched-off displays (Q53)
     pub(super) power: PowerState,
+    // Yanlış 0 bildiren ekranların hatırlanan parlaklığı (Q55) / Remembered brightness of false-zero displays (Q55)
+    pub(super) memory: MemoryState,
 }
 
 impl BrightnessCoordinator {
@@ -64,6 +67,7 @@ impl BrightnessCoordinator {
             overrides: OverrideStack::default(),
             profiles: ProfileState::default(),
             power: PowerState::default(),
+            memory: MemoryState::default(),
         })
     }
 

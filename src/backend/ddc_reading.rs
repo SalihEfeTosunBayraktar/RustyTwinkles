@@ -5,6 +5,7 @@ use tracing::{debug, info};
 
 use crate::backend::ddc_vcp::DdcFeature;
 use crate::backend::display_config::DisplayTargetInfo;
+use crate::model::RememberedLevels;
 
 // Bu yüzdenin altındaki yazım kaba ölçekli monitörde gerçekten 0 okunabilir; güven sınaması yapılmaz
 // Below this percent a coarse-scaled monitor may truthfully read back 0, so the check is skipped
@@ -38,6 +39,9 @@ struct Entry {
 pub(crate) struct ReadingMemory {
     entries: Mutex<HashMap<(String, DdcFeature), Entry>>,
     owners: Mutex<HashMap<String, String>>,
+    // Kararlı kimliğe göre hatırlananlar; GDI adı yeniden başlatınca değişebilir
+    // Remembered values by stable id; the GDI name can change after a restart
+    remembered: Mutex<RememberedLevels>,
 }
 
 impl ReadingMemory {
@@ -76,6 +80,12 @@ impl ReadingMemory {
         self.store(gdi, feature, entry);
     }
 
+    pub(crate) fn recall(&self, levels: &RememberedLevels) {
+        if let Ok(mut remembered) = self.remembered.lock() {
+            remembered.clone_from(levels);
+        }
+    }
+
     pub(crate) fn zero_is_false(&self, gdi: &str, feature: DdcFeature) -> bool {
         self.entry(gdi, feature).zero == ZeroReply::False
     }
@@ -90,6 +100,17 @@ impl ReadingMemory {
             if previous.is_some_and(|id| id != target.normalized_id) {
                 entries.retain(|(name, _), _| *name != gdi);
             }
+            self.seed(&mut entries, &gdi, &target.normalized_id);
+        }
+    }
+
+    // Bu oturumda henüz değer bilinmiyorsa hatırlananı yerleştirir / Puts the remembered value in while this session knows none
+    fn seed(&self, entries: &mut HashMap<(String, DdcFeature), Entry>, gdi: &str, id: &str) {
+        let Ok(remembered) = self.remembered.lock() else { return };
+        let Some((_, level)) = remembered.iter().find(|(known, _)| known.as_str() == id) else { return };
+        let entry = entries.entry((gdi.to_string(), DdcFeature::Brightness)).or_default();
+        if entry.zero == ZeroReply::Untested && entry.known.unwrap_or(0) == 0 {
+            *entry = Entry { known: Some(level.value()), zero: ZeroReply::False };
         }
     }
 

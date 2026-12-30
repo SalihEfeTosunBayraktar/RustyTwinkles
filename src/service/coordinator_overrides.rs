@@ -38,6 +38,8 @@ impl BrightnessCoordinator {
         if let Some(ramp) = &self.ramp {
             saved.extend(ramp.targets());
         }
+        // Katman öncesi değer geçici değildir: beklemeden kaydedilir / The value under the layer is not temporary: save it now
+        self.commit_memory();
         self.overrides.push(owner, saved);
         self.start_ramp_to(targets, ramp, now)
     }
@@ -51,7 +53,9 @@ impl BrightnessCoordinator {
         let Some(saved) = self.overrides.pop(owner) else { return Ok(true) };
         let (min, max) = (self.config.brightness.min_brightness, self.config.brightness.max_brightness);
         // Yanlış okunduğu bilinen 0 geri yazılırsa ekran kararır / Writing back a 0 known to be misread would black out the screen
-        let real = saved.into_iter().filter(|(id, v)| *v != 0 || !self.backend.reads_false_zero(id));
+        let real = saved.into_iter().filter(|(id, v)| {
+            *v != 0 || !self.backend.reads_false_zero(id) || self.remembers_zero(id)
+        });
         let targets: Vec<_> = real.map(|(id, v)| (id, BrightnessLevel::clamped(v, min, max))).collect();
         self.remember_for_wake(&targets);
         self.start_ramp_to(targets, ramp, now).map(|()| true)

@@ -11,6 +11,8 @@ default_language = "en"
 default_theme = "system"
 registry_run_key = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 settings_filename = "settings.json"
+# Last brightness of monitors whose 0 replies are false (kept apart from settings)
+state_filename = "state.json"
 
 [brightness]
 min_brightness = 0
@@ -25,6 +27,8 @@ hotplug_debounce_ms = 350
 schedule_poll_secs = 30
 stale_refresh_secs = 5
 wmi_timeout_ms = 3000
+# A brightness must stay unchanged this long before it is saved to the state file
+remember_settle_ms = 2000
 
 [ui]
 flyout_width = 360

@@ -99,7 +99,7 @@ use crate::config::ConfigBundle;
 use crate::model::AppError;
 use crate::ports::DisplayBackend;
 use crate::service::{
-    BrightnessCoordinator, FileSettingsRepository, SystemClock, TimeOfDayScheduler,
+    BrightnessCoordinator, FileLevelMemory, FileSettingsRepository, SystemClock, TimeOfDayScheduler,
     WindowsAutostartGateway,
 };
 use crate::ui::window_run::run_flyout_loop;
@@ -157,7 +157,9 @@ pub fn run_app(bundle: ConfigBundle) -> Result<(), AppError> {
     let backend = Arc::new(WindowsDisplayBackend::new(bundle.app.timing.clone()));
     let repo = Arc::new(FileSettingsRepository::from_config(&bundle.app)?);
     let autostart = Arc::new(WindowsAutostartGateway::from_config(&bundle.app));
-    let coordinator = BrightnessCoordinator::new(backend, repo, autostart, bundle.app.clone())?;
+    let level_memory = Arc::new(FileLevelMemory::beside(repo.path(), &bundle.app));
+    let coordinator = BrightnessCoordinator::new(backend, repo, autostart, bundle.app.clone())?
+        .with_level_memory(level_memory);
     let scheduler = TimeOfDayScheduler::new(Arc::new(SystemClock));
 
     let (watcher, display_rx) = match DisplayWatcher::start(bundle.app.timing.hotplug_debounce_ms) {

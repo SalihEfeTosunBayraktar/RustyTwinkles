@@ -1,4 +1,4 @@
-use crate::model::{AppError, BrightnessLevel, MonitorId, MonitorInfo, UserSettings};
+use crate::model::{AppError, BrightnessLevel, MonitorId, MonitorInfo, RememberedLevels, UserSettings};
 
 // Donanım parlaklık arka ucu için soyutlama; Q2 uygular, Q3 mock ile test eder
 // Abstraction for hardware brightness backend; implemented in Q2, mocked in Q3 tests
@@ -21,6 +21,10 @@ pub trait DisplayBackend: Send + Sync {
     fn reads_false_zero(&self, _id: &MonitorId) -> bool {
         false
     }
+
+    // Önceki oturumlardan bilinen yanlış-0 ekranları; yalnız belleğe alınır, ekrana yazılmaz
+    // False-zero displays known from earlier sessions; kept in memory only, never written to the display
+    fn recall(&self, _levels: &RememberedLevels) {}
 
     // Windows'un şu an görüntü verdiği ekranlar; bilinmiyorsa boş / Displays Windows is driving now; empty when unknown
     fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {
@@ -46,6 +50,13 @@ pub trait DisplayBackend: Send + Sync {
 pub trait SettingsRepository: Send + Sync {
     fn load(&self) -> Result<UserSettings, AppError>;
     fn save(&self, settings: &UserSettings) -> Result<(), AppError>;
+}
+
+// Hatırlanan parlaklıkların deposu; okunamayan veri boş sayılır, başlangıcı engellemez
+// Store of remembered brightness; unreadable data counts as empty and never blocks startup
+pub trait LevelMemoryRepository: Send + Sync {
+    fn load(&self) -> RememberedLevels;
+    fn save(&self, levels: &RememberedLevels) -> Result<(), AppError>;
 }
 
 // Windows başlangıç kayıt defteri erişimi için soyutlama

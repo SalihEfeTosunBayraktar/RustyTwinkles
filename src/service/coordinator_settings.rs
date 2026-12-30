@@ -79,6 +79,8 @@ impl BrightnessCoordinator {
             self.set_linked_brightness(due.brightness)?;
         } else {
             let targets = self.scheduled_targets(due.brightness);
+            // Geçiş başlamadan önceki oturmuş değer kaydedilir / Save the settled value before the ramp moves it
+            self.commit_memory();
             self.start_ramp_to(targets, remaining, now)?;
         }
         // Yalnız başarılı yazımdan sonra dilimi işaretle; hata durumunda sonraki yoklama yeniden dener

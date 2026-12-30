@@ -20,7 +20,7 @@ use crate::backend::windows_power::{current_gdi_name, keep_switched_off, probe_s
 use crate::backend::wmi_brightness::{query_wmi_brightness, set_wmi_brightness};
 use crate::config::TimingConfig;
 use crate::model::{
-    AppError, BrightnessLevel, MonitorId, MonitorInfo, PERCENT_MAX, PERCENT_MIN,
+    AppError, BrightnessLevel, MonitorId, MonitorInfo, RememberedLevels, PERCENT_MAX, PERCENT_MIN,
 };
 use crate::ports::DisplayBackend;
 
@@ -201,6 +201,10 @@ impl DisplayBackend for WindowsDisplayBackend {
             }
             _ => false,
         }
+    }
+
+    fn recall(&self, levels: &RememberedLevels) {
+        self.memory.recall(levels);
     }
 
     fn active_displays(&self) -> Result<Vec<MonitorId>, AppError> {

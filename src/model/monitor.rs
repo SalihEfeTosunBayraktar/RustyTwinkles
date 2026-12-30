@@ -8,6 +8,10 @@ use crate::model::AppError;
 pub const PERCENT_MIN: u8 = 0;
 pub const PERCENT_MAX: u8 = 100;
 
+// Yanlış 0 bildirdiği kanıtlanmış monitörlerin son parlaklığı; kayıtta olmak kanıttır
+// Last brightness of monitors proven to report a false 0; being listed is the proof
+pub type RememberedLevels = std::collections::BTreeMap<MonitorId, BrightnessLevel>;
+
 // Monitörleri yeniden bağlantı ve uyku sonrası kararlı eşleştirmek için kimlik
 // Stable monitor identifier to survive hotplug and sleep/wake cycles
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
