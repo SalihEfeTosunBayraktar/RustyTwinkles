@@ -70,6 +70,7 @@ fn init_flyout_app(
 ) -> Result<(HWND, HwndGuard, FlyoutApp), AppError> {
     let initial_w = config.app.ui.flyout_width;
     let language = coordinator.settings().language;
+    crate::ui::tray_wheel::set_scroll_key(coordinator.settings().scroll_key);
     let locale = config.locales.for_language(language);
     set_fallback_names(&locale.status);
     let title = locale.app.title.clone();

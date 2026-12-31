@@ -77,6 +77,10 @@ pub struct SettingsWindowStrings {
     pub toggle_off: String,
     pub theme_description: String,
     pub language_description: String,
+    pub scroll_key_title: String,
+    pub scroll_key_description: String,
+    // Ctrl, Shift, Alt sırasıyla / In the order Ctrl, Shift, Alt
+    pub scroll_key_names: Vec<String>,
     pub schedule_add_title: String,
     pub schedule_add_description: String,
     pub schedule_entry_description: String,

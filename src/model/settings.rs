@@ -27,6 +27,16 @@ pub enum Language {
     En,
 }
 
+// Tepside tek ekranı ayarlarken rakamla basılı tutulan tuş / Key held with a digit to scroll one display at the tray
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ScrollKey {
+    #[default]
+    Ctrl,
+    Shift,
+    Alt,
+}
+
 // Saat bazlı otomatik parlaklık kuralı / Time-of-day automatic brightness rule
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScheduleEntry {
@@ -88,6 +98,8 @@ pub struct UserSettings {
     pub time_based_enabled: bool,
     // Hata raporundan önce toplananlar bir daha gösterilmesin / Do not show what a bug report collects again
     pub skip_bug_report_notice: bool,
+    // Tepside tek ekran kaydırma tuşu; eski dosyalarda Ctrl / Key for scrolling one display at the tray; Ctrl for older files
+    pub scroll_key: ScrollKey,
 }
 
 impl Default for UserSettings {
@@ -113,6 +125,7 @@ impl UserSettings {
             idle: IdleSettings::default(),
             time_based_enabled: true,
             skip_bug_report_notice: false,
+            scroll_key: ScrollKey::default(),
         }
     }
 }

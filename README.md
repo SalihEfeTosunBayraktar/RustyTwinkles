@@ -89,7 +89,7 @@ Most Windows brightness tools break on hybrid laptop + external monitor setups: 
 | **Laptop WMI Detection** | Can miss panels on ID mismatch | **Normalized DisplayConfig + WMI + `\\.\LCD` fallback** |
 | **DDC/CI Wake / Hotplug** | Stale handles after sleep/reconnect | **Fresh RAII handles + backoff retry + live watcher** |
 | **Contrast Control** | Global / limited | **Expandable per-monitor DDC/CI contrast (`0x12`)** |
-| **Tray Scroll** | Basic global scroll | **Lock-free hook, middle-click cycle, `Ctrl+1..9 + Scroll`** |
+| **Tray Scroll** | Basic global scroll | **Lock-free hook, middle-click cycle, `Ctrl+1..9 + Scroll` (key can be changed)** |
 | **Time-of-Day Schedules** | Yes | **Direct `HH:MM` + `%` rules (never fights manual edits)** |
 
 Also in the Settings window: sunrise/sunset schedule entries with a smooth transition, named brightness + contrast presets (panel and tray menu), per-app brightness rules (optionally only while full screen) and idle dimming.
@@ -108,7 +108,7 @@ Also in the Settings window: sunrise/sunset schedule entries with a smooth trans
 | **Right-click tray icon** | Context menu (Open, Refresh, Link/Unlink, Settings, Quit) |
 | **Middle-click tray icon** | Cycle scroll target (`All Displays -> Monitor 1 -> Monitor 2 -> ...`) |
 | **Scroll over tray icon** | Step brightness of the active target without opening the flyout |
-| **`Ctrl + 1..9` + Scroll** | Directly step a specific monitor regardless of link mode |
+| **`Ctrl + 1..9` + Scroll over tray icon** | Step only that monitor, regardless of link mode. The key can be changed to `Shift` or `Alt` in Settings > General |
 | **Keyboard (`Tab`, Arrows, `Esc`)** | Full keyboard navigation across sliders, buttons, and schedule inputs |
 | **Click an external monitor's icon** | Switch that screen off or on (DDC/CI monitors only) |
 
@@ -154,6 +154,17 @@ src/
   service/   # BrightnessCoordinator, TimeOfDayScheduler, WindowsAutostartGateway, FileSettingsRepository
   ui/        # Win32 flyout, Direct2D1/DirectWrite renderer, Fluent icons, tray wheel hook, async worker
 ```
+
+## Star History
+
+<p align="center">
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyTwinkles&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date" alt="Star history chart" width="600" />
+    </picture>
+  </a>
+</p>
 
 ## Credits
 

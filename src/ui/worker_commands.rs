@@ -22,6 +22,7 @@ pub fn execute_command(
         UiCommand::SetAutostart(enabled) => coordinator.set_autostart(enabled),
         UiCommand::SetTheme(theme) => update_settings(coordinator, |s| s.theme = theme),
         UiCommand::SetLanguage(lang) => update_settings(coordinator, |s| s.language = lang),
+        UiCommand::SetScrollKey(key) => update_settings(coordinator, |s| s.scroll_key = key),
         UiCommand::AddSchedule(entry) => {
             let max = coordinator.config().ui.max_schedules;
             mutate_schedules(coordinator, |list| {

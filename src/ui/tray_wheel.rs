@@ -1,14 +1,14 @@
 use std::ffi::c_void;
-use std::sync::atomic::{AtomicI32, AtomicIsize, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicIsize, AtomicU32, AtomicU16, Ordering};
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_MENU, VK_SHIFT};
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, PostMessageW, SetWindowsHookExW, UnhookWindowsHookEx, HHOOK, MSLLHOOKSTRUCT,
     WH_MOUSE_LL, WM_APP, WM_MOUSEWHEEL,
 };
 
-use crate::model::AppError;
+use crate::model::{AppError, ScrollKey};
 use crate::ui::tray_rect::invalidate_cached_tray_rect;
 pub use crate::ui::tray_rect::{load_cached_tray_rect, point_in_rect, refresh_cached_tray_rect};
 use crate::ui::tray_window_class::is_tray_window_at;
@@ -41,6 +41,7 @@ const NO_EXPLICIT_INDEX: isize = -1;
 static HOOK_TARGET_HWND: AtomicIsize = AtomicIsize::new(0);
 static WHEEL_ACCUMULATOR: AtomicI32 = AtomicI32::new(0);
 static WHEEL_LAST_TIME: AtomicU32 = AtomicU32::new(0);
+static SCROLL_KEY: AtomicU16 = AtomicU16::new(VK_CONTROL.0);
 
 // Tepsi simgesi üzerinde fare tekerleğini dinleyen RAII düşük seviye fare kancası
 // RAII low-level mouse hook capturing wheel events solely over the tray icon rectangle
@@ -140,7 +141,7 @@ unsafe extern "system" fn low_level_mouse_proc(
     let notches = accumulate_wheel_delta(&WHEEL_ACCUMULATOR, wheel_delta);
     if notches != 0 {
         let hwnd = HWND(hwnd_raw as *mut c_void);
-        let (post_w, post_l) = pack_tray_wheel(notches, detect_ctrl_digit_override());
+        let (post_w, post_l) = pack_tray_wheel(notches, detect_digit_override());
         let _ = PostMessageW(hwnd, WM_APP_TRAY_WHEEL, post_w, post_l);
     }
     // Görev çubuğunun tekerlek olayını ayrıca işlemesini engellemek için tüketir
@@ -148,10 +149,23 @@ unsafe extern "system" fn low_level_mouse_proc(
     LRESULT(1)
 }
 
-// Ctrl+1..9 (veya Numpad 1..9) basılıysa 0-tabanlı monitör dizinini döndürür
-// Returns 0-based monitor index override when Ctrl+1..9 (or Numpad 1..9) is held
-fn detect_ctrl_digit_override() -> Option<usize> {
-    if unsafe { GetAsyncKeyState(i32::from(VK_CONTROL.0)) } >= 0 {
+// Kancanın dinleyeceği tuşu ayardan alır / Takes the key the hook listens for from the settings
+pub fn set_scroll_key(key: ScrollKey) {
+    SCROLL_KEY.store(scroll_key_vk(key).0, Ordering::Release);
+}
+
+pub fn scroll_key_vk(key: ScrollKey) -> VIRTUAL_KEY {
+    match key {
+        ScrollKey::Ctrl => VK_CONTROL,
+        ScrollKey::Shift => VK_SHIFT,
+        ScrollKey::Alt => VK_MENU,
+    }
+}
+
+// Seçilen tuş + 1..9 (veya Numpad 1..9) basılıysa 0-tabanlı monitör dizinini döndürür
+// Returns 0-based monitor index override when the chosen key + 1..9 (or Numpad 1..9) is held
+fn detect_digit_override() -> Option<usize> {
+    if unsafe { GetAsyncKeyState(i32::from(SCROLL_KEY.load(Ordering::Acquire))) } >= 0 {
         return None;
     }
     for offset in 0..MAX_DIGIT_OVERRIDE {

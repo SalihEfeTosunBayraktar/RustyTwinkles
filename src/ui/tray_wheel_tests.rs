@@ -11,9 +11,10 @@ use crate::service::test_mocks::{
 };
 use crate::service::{BrightnessCoordinator, TimeOfDayScheduler};
 use crate::ui::state::UiCommand;
+use crate::model::ScrollKey;
 use crate::ui::tray_wheel::{
     accumulate_wheel_delta, clamp_utf16, cycle_tray_target, format_tray_tooltip, is_wheel_burst_start, pack_tray_wheel,
-    point_in_rect, resolve_tray_wheel_command, unpack_tray_wheel, TRAY_TIP_MAX_UTF16, WHEEL_DELTA,
+    point_in_rect, scroll_key_vk, resolve_tray_wheel_command, unpack_tray_wheel, TRAY_TIP_MAX_UTF16, WHEEL_DELTA,
 };
 use crate::ui::worker_commands::execute_command;
 
@@ -203,4 +204,13 @@ fn wheel_burst_starts_after_idle_gap_only() {
     assert!(is_wheel_burst_start(None, t0, 2000));
     assert!(!is_wheel_burst_start(Some(t0), later(300), 2000));
     assert!(is_wheel_burst_start(Some(t0), later(2000), 2000));
+}
+
+#[test]
+fn scroll_key_setting_names_the_key_to_hold() {
+    let keys = [ScrollKey::Ctrl, ScrollKey::Shift, ScrollKey::Alt].map(|k| scroll_key_vk(k).0);
+    assert_eq!(keys, [0x11, 0x10, 0x12]);
+    // Older settings files have no such field
+    let old: UserSettings = serde_json::from_str(r#"{ "linked": true }"#).unwrap();
+    assert_eq!(old.scroll_key, ScrollKey::Ctrl);
 }

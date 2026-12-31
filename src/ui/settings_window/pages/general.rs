@@ -1,5 +1,5 @@
 use crate::config::SettingsWindowStrings;
-use crate::model::{Language, ThemeMode};
+use crate::model::{Language, ScrollKey, ThemeMode};
 use crate::ui::settings_window::page::{
     ActionCtx, CardSpec, ControlId, ControlKind, ControlSpec, PageCtx, PageItem, SettingsPage,
 };
@@ -10,14 +10,17 @@ const GLYPH_GENERAL: &str = "\u{E713}";
 const GLYPH_AUTOSTART: &str = "\u{E7E8}";
 const GLYPH_THEME: &str = "\u{E790}";
 const GLYPH_LANGUAGE: &str = "\u{E774}";
+const GLYPH_SCROLL_KEY: &str = "\u{E962}";
 
 const AUTOSTART: ControlId = ControlId(1);
 const THEME: ControlId = ControlId(2);
 const LANGUAGE: ControlId = ControlId(3);
+const SCROLL_KEY: ControlId = ControlId(4);
 
 // Segment sırası düzen ve eylemde ortaktır / Segment order shared by layout and actions
 const THEMES: [ThemeMode; 3] = [ThemeMode::System, ThemeMode::Light, ThemeMode::Dark];
 const LANGUAGES: [Language; 2] = [Language::Tr, Language::En];
+const SCROLL_KEYS: [ScrollKey; 3] = [ScrollKey::Ctrl, ScrollKey::Shift, ScrollKey::Alt];
 
 // Genel: otomatik başlatma, tema, dil, hata raporu / General: autostart, theme, language, bug report
 pub struct GeneralPage;
@@ -52,7 +55,11 @@ impl SettingsPage for GeneralPage {
             labels: lang_labels,
             selected: LANGUAGES.iter().position(|l| *l == settings.language),
         });
-        vec![autostart, theme, language, bug_report::entry_card(ctx)]
+        let scroll_key = card(GLYPH_SCROLL_KEY, &w.scroll_key_title, &w.scroll_key_description, SCROLL_KEY, ControlKind::Segmented {
+            labels: w.scroll_key_names.clone(),
+            selected: SCROLL_KEYS.iter().position(|k| *k == settings.scroll_key),
+        });
+        vec![autostart, theme, language, scroll_key, bug_report::entry_card(ctx)]
     }
 
     fn activate(&self, id: ControlId, option: usize, ctx: &mut ActionCtx<'_>) {
@@ -60,6 +67,7 @@ impl SettingsPage for GeneralPage {
             AUTOSTART => Some(UiCommand::SetAutostart(!ctx.snapshot.settings.autostart)),
             THEME => THEMES.get(option).map(|t| UiCommand::SetTheme(*t)),
             LANGUAGE => LANGUAGES.get(option).map(|l| UiCommand::SetLanguage(*l)),
+            SCROLL_KEY => SCROLL_KEYS.get(option).map(|k| UiCommand::SetScrollKey(*k)),
             other => {
                 bug_report::activate(other, ctx);
                 None

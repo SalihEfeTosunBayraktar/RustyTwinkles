@@ -8,6 +8,7 @@ use crate::backend::fallback_names::set_fallback_names;
 use crate::backend::DisplayWatcher;
 use crate::config::{ConfigBundle, LocaleBundle};
 use crate::model::Language;
+use crate::ui::tray_wheel::set_scroll_key;
 use crate::ui::input::InputOutcome;
 use crate::ui::layout::{compute_layout, FlyoutLayout};
 use crate::ui::layout_strip_attach::attach_strip;
@@ -209,6 +210,7 @@ impl FlyoutApp {
         }
         let (layout, snap) = self.current_layout();
         self.sync_fallback_language(snap.settings.language);
+        set_scroll_key(snap.settings.scroll_key);
         sync_tray_tooltip(self, &snap);
         sync_power_morphs(self, &snap.monitors);
         self.sync_dwm_dark(resolve_theme(snap.settings.theme, self.apps_light).is_dark());

@@ -89,7 +89,7 @@ Windows'ta laptop + harici monitör kurulumlarında parlaklık araçları iki kr
 | **Laptop WMI Algılama** | Kimlik uyuşmazlığında ekranı kaçırabilir | **Normalleştirilmiş DisplayConfig + WMI + `\\.\LCD` yedek** |
 | **DDC/CI Uyku / Tak-Çıkar** | Uyku sonrası bayat tutamaç kopması | **Taze RAII tutamaçlar + yeniden deneme + canlı izleyici** |
 | **Kontrast Kontrolü** | Sınırlı / genel | **Monitör bazlı açılabilir DDC/CI kontrast (`0x12`)** |
-| **Tepsi Tekerlek Kontrolü** | Temel genel kaydırma | **Kilitsiz kanca, orta tık hedef döngüsü, `Ctrl+1..9 + Tekerlek`** |
+| **Tepsi Tekerlek Kontrolü** | Temel genel kaydırma | **Kilitsiz kanca, orta tık hedef döngüsü, `Ctrl+1..9 + Tekerlek` (tuş değiştirilebilir)** |
 | **Saat Bazlı Zamanlama** | Var | **Doğrudan `SS:DD` + `%` kuralları (elle değişimle çakışmaz)** |
 
 Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kuralları, adlandırılmış parlaklık + kontrast ön ayarları (panelde ve tepsi menüsünde), uygulamaya özel parlaklık kuralları (istenirse yalnız tam ekranda) ve boşta karartma.
@@ -108,7 +108,7 @@ Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kurallar�
 | **Tepsi simgesine sağ tık** | Bağlam menüsü (Aç, Yenile, Bağla/Ayır, Ayarlar, Çıkış) |
 | **Tepsi simgesine orta tık** | Kaydırma hedefini değiştirir (`Tüm Ekranlar -> Monitör 1 -> Monitör 2 -> ...`) |
 | **Tepsi simgesi üzerinde tekerlek** | Paneli açmadan aktif hedefin parlaklığını adım adım değiştirir |
-| **`Ctrl + 1..9` + Tekerlek** | Bağlı moddan bağımsız olarak doğrudan belirli bir monitörü ayarlar |
+| **`Ctrl + 1..9` + Tepsi simgesinde tekerlek** | Bağlı moddan bağımsız olarak yalnız o monitörü ayarlar. Tuş, Ayarlar > Genel bölümünden `Shift` ya da `Alt` yapılabilir |
 | **Klavye (`Tab`, Ok tuşları, `Esc`)** | Kaydırıcılar, düğmeler ve zamanlama girişleri arasında tam klavye gezinmesi |
 | **Harici monitör simgesine tık** | O ekranı kapatır veya açar (yalnız DDC/CI monitörler) |
 
@@ -153,6 +153,17 @@ src/
   service/   # BrightnessCoordinator, TimeOfDayScheduler, WindowsAutostartGateway, FileSettingsRepository
   ui/        # Win32 açılır panel, Direct2D1/DirectWrite çizici, Fluent simgeler, tepsi tekerlek kancası, işçi
 ```
+
+## Yıldız Geçmişi
+
+<p align="center">
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyTwinkles&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date" alt="Yıldız geçmişi grafiği" width="600" />
+    </picture>
+  </a>
+</p>
 
 ## Teşekkür
 

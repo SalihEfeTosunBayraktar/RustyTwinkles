@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use crate::model::{
-    AppError, BrightnessLevel, Language, MonitorId, MonitorInfo, PresetCommand, ScheduleEntry, ThemeMode,
+    AppError, BrightnessLevel, Language, MonitorId, MonitorInfo, PresetCommand, ScheduleEntry, ScrollKey, ThemeMode,
     UserSettings, WindowBounds,
 };
 pub use crate::ui::worker_settings::SettingChange;
@@ -67,6 +67,7 @@ pub enum UiCommand {
     SetAutostart(bool),
     SetTheme(ThemeMode),
     SetLanguage(Language),
+    SetScrollKey(ScrollKey),
     AddSchedule(ScheduleEntry),
     UpdateSchedule(ScheduleEntry),
     ToggleSchedule(String),
