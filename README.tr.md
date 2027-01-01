@@ -74,6 +74,16 @@
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/tray-menu.png" alt="Tepsi menüsü" width="380" /><br />
+      <sub><strong>Tepsi Menüsü</strong> &mdash; Temaya uyar, ön ayarlar kendi renginde</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/tray-icons.png" alt="Tepsi simgesi seçenekleri" width="380" /><br />
+      <sub><strong>Tepsi Simgesi</strong> &mdash; Sekiz simgeden birini seçin, görev çubuğunun rengine uyar</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
       <img src="assets/gallery/power-switch.png" alt="Ekran aç/kapa" width="380" /><br />
       <sub><strong>Ekran Aç/Kapa</strong> &mdash; Harici monitörün simgesine tıkla, ekran kapansın ya da açılsın</sub>
     </td>
@@ -103,7 +113,7 @@ Windows'ta laptop + harici monitör kurulumlarında parlaklık araçları iki kr
 | **Tepsi Tekerlek Kontrolü** | Temel genel kaydırma | **Kilitsiz kanca, orta tık hedef döngüsü, `Ctrl+1..9 + Tekerlek` (tuş değiştirilebilir)** |
 | **Saat Bazlı Zamanlama** | Var | **Doğrudan `SS:DD` + `%` kuralları (elle değişimle çakışmaz)** |
 
-Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kuralları, adlandırılmış parlaklık + kontrast ön ayarları (panelde ve tepsi menüsünde), uygulamaya özel parlaklık kuralları (istenirse yalnız tam ekranda) ve boşta karartma.
+Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kuralları, adlandırılmış parlaklık + kontrast ön ayarları (panelde ve tepsi menüsünde), uygulamaya özel parlaklık kuralları (istenirse yalnız tam ekranda), boşta karartma ve sekiz tepsi simgesi seçeneği.
 
 **Ekran güç anahtarı:** harici monitörün adının yanındaki simge, ekranı DDC/CI üzerinden (VCP `0xD6`) kapatıp açar. Açık kalan tek ekran kapatılamaz; uygulamanın kapattığı ekranlar çıkışta geri açılır. Her monitör bunu desteklemez, bazıları kapandıktan sonra komut dinlemez: monitörün kendi güç düğmesi her zaman çalışır.
 
@@ -116,7 +126,7 @@ Ayarlar penceresinde ayrıca: yumuşak geçişli gün doğumu/batımı kurallar�
 | Girdi | İşlem |
 | :--- | :--- |
 | **Tepsi simgesine sol tık** | Parlaklık panelini açar veya kapatır |
-| **Tepsi simgesine sağ tık** | Bağlam menüsü (Aç, Yenile, Bağla/Ayır, Ayarlar, Çıkış) |
+| **Tepsi simgesine sağ tık** | Bağlam menüsü (Aç, Yenile, Bağla/Ayır, Ön ayarlar, Ayarlar, Çıkış) |
 | **Tepsi simgesine orta tık** | Kaydırma hedefini değiştirir (`Tüm Ekranlar -> Monitör 1 -> Monitör 2 -> ...`) |
 | **Tepsi simgesi üzerinde tekerlek** | Paneli açmadan aktif hedefin parlaklığını adım adım değiştirir |
 | **`Ctrl + 1..9` + Tepsi simgesinde tekerlek** | Bağlı moddan bağımsız olarak yalnız o monitörü ayarlar. Tuş, Ayarlar > Genel bölümünden `Shift` ya da `Alt` yapılabilir |
