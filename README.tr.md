@@ -36,38 +36,49 @@
 
 ---
 
+## Yıldız Geçmişi
+
+<p align="center">
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyTwinkles&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date" alt="Yıldız geçmişi grafiği" width="600" />
+    </picture>
+  </a>
+</p>
+
+---
+
 ## Ekran Görüntüleri
 
 <table align="center">
   <tr>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/main-dark.png" alt="Ana Panel (Koyu Tema)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/main-dark.png" alt="Ana Panel (Koyu Tema)" width="380" /><br />
       <sub><strong>Ana Panel (Koyu)</strong> &mdash; Dahili WMI + harici DDC/CI ekranlar</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/main-light.png" alt="Açık Tema" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/main-light.png" alt="Açık Tema" width="380" /><br />
       <sub><strong>Açık Tema</strong> &mdash; Yerel Windows 11 Açık / Koyu / Sistem teması</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/contrast-dark.png" alt="Açılabilir DDC/CI Kontrast" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/contrast-dark.png" alt="Açılabilir DDC/CI Kontrast" width="380" /><br />
       <sub><strong>Açılabilir DDC/CI Kontrast</strong> &mdash; Monitör bazlı VCP 0x12 ve ipuçları</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/settings-dark.png" alt="Ayarlar penceresi" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/settings-dark.png" alt="Ayarlar penceresi" width="380" /><br />
       <sub><strong>Ayarlar Penceresi</strong> &mdash; Windows 11 tarzı kategoriler: Genel, Zamanlama, Ön ayarlar, Uygulama profilleri, Boşta karartma</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="assets/screenshots/power-switch.png" alt="Ekran aç/kapa" width="640" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/power-switch.png" alt="Ekran aç/kapa" width="380" /><br />
       <sub><strong>Ekran Aç/Kapa</strong> &mdash; Harici monitörün simgesine tıkla, ekran kapansın ya da açılsın</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="assets/screenshots/bug-report.png" alt="Hata raporu" width="640" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/bug-report.png" alt="Hata raporu" width="380" /><br />
       <sub><strong>Hata Raporu</strong> &mdash; Dosya oluşmadan önce içine neler gireceğini gösterir</sub>
     </td>
   </tr>
@@ -153,17 +164,6 @@ src/
   service/   # BrightnessCoordinator, TimeOfDayScheduler, WindowsAutostartGateway, FileSettingsRepository
   ui/        # Win32 açılır panel, Direct2D1/DirectWrite çizici, Fluent simgeler, tepsi tekerlek kancası, işçi
 ```
-
-## Yıldız Geçmişi
-
-<p align="center">
-  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyTwinkles&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date&theme=dark" />
-      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date" alt="Yıldız geçmişi grafiği" width="600" />
-    </picture>
-  </a>
-</p>
 
 ## Teşekkür
 

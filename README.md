@@ -36,38 +36,49 @@
 
 ---
 
+## Star History
+
+<p align="center">
+  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyTwinkles&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date&theme=dark" />
+      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date" alt="Star history chart" width="600" />
+    </picture>
+  </a>
+</p>
+
+---
+
 ## Screenshots
 
 <table align="center">
   <tr>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/main-dark.png" alt="Main Panel (Dark)" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/main-dark.png" alt="Main Panel (Dark)" width="380" /><br />
       <sub><strong>Main Panel (Dark)</strong> &mdash; Dual WMI + DDC/CI displays</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/main-light.png" alt="Light Theme" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/main-light.png" alt="Light Theme" width="380" /><br />
       <sub><strong>Light Theme</strong> &mdash; Native Windows 11 Light / Dark / System</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/contrast-dark.png" alt="Expandable DDC/CI Contrast" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/contrast-dark.png" alt="Expandable DDC/CI Contrast" width="380" /><br />
       <sub><strong>Expandable DDC/CI Contrast</strong> &mdash; Per-monitor VCP 0x12 &amp; tooltips</sub>
     </td>
-    <td align="center" valign="top">
-      <img src="assets/screenshots/settings-dark.png" alt="Settings window" width="320" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/settings-dark.png" alt="Settings window" width="380" /><br />
       <sub><strong>Settings Window</strong> &mdash; Windows 11 style categories: General, Schedule, Presets, App profiles, Idle dimming</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="assets/screenshots/power-switch.png" alt="Screen power switch" width="640" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/power-switch.png" alt="Screen power switch" width="380" /><br />
       <sub><strong>Screen Power Switch</strong> &mdash; Click an external monitor's icon to turn it off or on</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" colspan="2">
-      <img src="assets/screenshots/bug-report.png" alt="Bug report" width="640" /><br />
+    <td align="center" valign="top" width="50%">
+      <img src="assets/gallery/bug-report.png" alt="Bug report" width="380" /><br />
       <sub><strong>Bug Report</strong> &mdash; Shows what goes into the file before it is created</sub>
     </td>
   </tr>
@@ -154,17 +165,6 @@ src/
   service/   # BrightnessCoordinator, TimeOfDayScheduler, WindowsAutostartGateway, FileSettingsRepository
   ui/        # Win32 flyout, Direct2D1/DirectWrite renderer, Fluent icons, tray wheel hook, async worker
 ```
-
-## Star History
-
-<p align="center">
-  <a href="https://star-history.com/#SalihEfeTosunBayraktar/RustyTwinkles&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date&theme=dark" />
-      <img src="https://api.star-history.com/svg?repos=SalihEfeTosunBayraktar/RustyTwinkles&type=Date" alt="Star history chart" width="600" />
-    </picture>
-  </a>
-</p>
 
 ## Credits
 
