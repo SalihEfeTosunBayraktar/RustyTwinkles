@@ -104,7 +104,7 @@ fn end_point(seg: &Seg) -> Option<(f32, f32)> {
 }
 
 // Bölütlerden, dikdörtgenin içine ortalanmış kare bir geometri üretir / Builds a geometry centered in a square inside the rectangle
-pub fn icon_geometry(factory: &ID2D1Factory, segs: &[Seg], rect: RectF) -> Result<ID2D1PathGeometry, AppError> {
+pub fn icon_geometry(factory: &ID2D1Factory, segs: &[Seg], view: f32, rect: RectF) -> Result<ID2D1PathGeometry, AppError> {
     let fail = |what: &str, err: windows::core::Error| AppError::Ui(format!("{what} failed: {err}"));
     // SAFETY: Plain factory/geometry calls on live COM objects; the sink is closed before returning.
     unsafe {
@@ -113,7 +113,7 @@ pub fn icon_geometry(factory: &ID2D1Factory, segs: &[Seg], rect: RectF) -> Resul
         sink.SetFillMode(D2D1_FILL_MODE_WINDING);
         let side = rect.width().min(rect.height());
         let origin = (rect.center_x() - side * 0.5, rect.center_y() - side * 0.5);
-        let mut builder = Builder { sink: &sink, scale: side / ICON_VIEWBOX, origin, cur: (0.0, 0.0), start: (0.0, 0.0), open: false };
+        let mut builder = Builder { sink: &sink, scale: side / view, origin, cur: (0.0, 0.0), start: (0.0, 0.0), open: false };
         segs.iter().for_each(|s| builder.push(s));
         builder.end();
         sink.Close().map_err(|e| fail("GeometrySink::Close", e))?;
@@ -124,9 +124,14 @@ pub fn icon_geometry(factory: &ID2D1Factory, segs: &[Seg], rect: RectF) -> Resul
 // Katalogdaki dolu simgeyi dikdörtgenin ortasına çizer; hata çizimi sessizce atlar
 // Fills a catalog icon centered in the rectangle; a failure just skips the icon
 pub fn fill_icon(rt: &ID2D1RenderTarget, key: &str, rect: RectF, brush: &ID2D1SolidColorBrush) {
+    fill_segments(rt, icon_segments(key), ICON_VIEWBOX, rect, brush);
+}
+
+// `view` kenarlı koordinat alanında çizilmiş yolu doldurur / Fills a path authored in a square box of side `view`
+pub fn fill_segments(rt: &ID2D1RenderTarget, segs: &[Seg], view: f32, rect: RectF, brush: &ID2D1SolidColorBrush) {
     // SAFETY: GetFactory returns an owned reference to the factory that created the target.
     let Ok(factory) = (unsafe { rt.GetFactory() }) else { return };
-    if let Ok(geometry) = icon_geometry(&factory, icon_segments(key), rect) {
+    if let Ok(geometry) = icon_geometry(&factory, segs, view, rect) {
         // SAFETY: Called between BeginDraw/EndDraw with a live geometry and brush.
         unsafe { rt.FillGeometry(&geometry, brush, None) };
     }

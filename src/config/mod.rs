@@ -15,6 +15,7 @@ pub mod settings_window_config;
 pub mod settings_window_theme;
 pub mod shell_config;
 pub mod theme_config;
+mod tray_menu_config;
 
 #[cfg(test)]
 mod theme_config_tests;
@@ -38,6 +39,7 @@ pub use presets_config::{PresetSwatch, PresetsConfig, PresetsTheme};
 pub use settings_window_config::{SettingsWindowConfig, SettingsWindowFonts};
 pub use settings_window_theme::{SettingsPalette, SettingsWindowTheme};
 pub use shell_config::ShellConfig;
+pub use tray_menu_config::TrayMenuConfig;
 pub use i18n::{
     AppStrings, FlyoutStrings, LocaleBundle, Locales, PresetsStrings, SettingsStrings, SettingsWindowStrings,
     StatusStrings, TrayStrings,

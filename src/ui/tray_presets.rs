@@ -14,13 +14,15 @@ pub const CMD_PRESET_BASE: usize = 2000;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuPreset {
     pub name: String,
+    // Katalog simge anahtarı / Catalog icon key
+    pub icon: String,
     pub active: bool,
 }
 
 pub fn menu_presets(presets: &[Preset], monitors: &[MonitorInfo]) -> Vec<MenuPreset> {
     presets
         .iter()
-        .map(|p| MenuPreset { name: p.name.clone(), active: is_active(p, monitors) })
+        .map(|p| MenuPreset { name: p.name.clone(), icon: p.icon.clone(), active: is_active(p, monitors) })
         .collect()
 }
 

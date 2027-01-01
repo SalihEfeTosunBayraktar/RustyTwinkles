@@ -20,10 +20,13 @@ thiserror = "2"
 toml = "0.8"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+windows-core = "0.58"
 
 [dependencies.windows]
 version = "0.58"
 features = [
+    "implement",
+    "Win32_System_StationsAndDesktops",
     "Devices_Geolocation",
     "Foundation",
     "Foundation_Numerics",

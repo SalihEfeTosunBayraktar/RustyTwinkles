@@ -40,6 +40,7 @@ mod theme_sync;
 pub mod tray;
 pub mod tray_icon_art;
 pub mod tray_icon_set;
+pub mod tray_menu;
 pub mod tray_presets;
 pub mod tray_wheel;
 pub mod tray_wheel_logic;

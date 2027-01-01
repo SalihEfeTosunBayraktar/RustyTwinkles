@@ -113,6 +113,8 @@ pub struct AppConfig {
     pub transitions: TransitionConfig,
     #[serde(default)]
     pub idle: IdleConfig,
+    #[serde(default)]
+    pub tray_menu: crate::config::TrayMenuConfig,
 }
 
 impl AppConfig {
@@ -164,6 +166,9 @@ impl AppConfig {
         }
         if !self.transitions.is_valid() || !self.idle.is_valid() {
             return Err(AppError::Config("invalid [transitions] or [idle] values in app.toml".to_string()));
+        }
+        if !self.tray_menu.is_valid() {
+            return Err(AppError::Config("invalid [tray_menu] geometry in app.toml".to_string()));
         }
         if !self.osd.is_valid() {
             return Err(AppError::Config("invalid [osd] timings or geometry in app.toml".to_string()));

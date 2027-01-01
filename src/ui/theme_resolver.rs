@@ -79,7 +79,7 @@ fn taskbar_light(system_light: bool, contrast_background: Option<u32>) -> bool {
 }
 
 // Yüksek karşıtlık açıksa pencere zemini (0x00BBGGRR) / The window background (0x00BBGGRR) while high contrast is on
-fn high_contrast_background() -> Option<u32> {
+pub(crate) fn high_contrast_background() -> Option<u32> {
     let size = std::mem::size_of::<HIGHCONTRASTW>() as u32;
     let mut info = HIGHCONTRASTW { cbSize: size, ..Default::default() };
     // SAFETY: SPI_GETHIGHCONTRAST fills the given HIGHCONTRASTW; GetSysColor is a plain query.

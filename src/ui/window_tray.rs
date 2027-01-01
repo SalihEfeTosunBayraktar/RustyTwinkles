@@ -3,7 +3,7 @@ use std::time::Instant;
 use tracing::warn;
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
-    WM_LBUTTONUP, WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONUP,
+    WM_LBUTTONUP, WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP,
 };
 
 use crate::model::PresetCommand;
@@ -13,6 +13,7 @@ use crate::ui::tray::{
 };
 use crate::config::ConfigBundle;
 use crate::ui::osd::Osd;
+use crate::ui::tray_menu;
 use crate::ui::tray_presets::{menu_presets, preset_index};
 use crate::ui::osd_logic::{bar_fraction, osd_content, osd_value_text};
 use crate::ui::theme_resolver::{resolve_theme, select_palette};
@@ -69,6 +70,12 @@ pub(crate) fn handle_tray_msg(app: &mut FlyoutApp, event: u32) -> DeferredWinAct
             cycle_tray_scroll_target(app);
             DeferredWinAction::None
         }
+        WM_RBUTTONDOWN => {
+            tray_menu::tray_pressed(app.config.app.shell.flyout_toggle_guard_ms);
+            DeferredWinAction::None
+        }
+        // Açık menüye ikinci sağ tık yalnız kapatır / A second right click on an open menu only closes it
+        WM_RBUTTONUP if tray_menu::release_only_closes() => DeferredWinAction::None,
         WM_RBUTTONUP => {
             let snap = app.worker.snapshot();
             let locale = Box::new(app.config.locales.for_language(snap.settings.language).clone());

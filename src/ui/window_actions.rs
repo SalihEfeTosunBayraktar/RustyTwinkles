@@ -5,7 +5,11 @@ use windows::Win32::Graphics::Gdi::InvalidateRect;
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture};
 use windows::Win32::UI::WindowsAndMessaging::{DestroyWindow, SetForegroundWindow, ShowWindow, SW_HIDE, SW_SHOW};
 
+use crate::config::LocaleBundle;
 use crate::ui::settings_window::window::open_or_activate;
+use crate::ui::theme_resolver::resolve_theme;
+use crate::ui::tray_menu;
+use crate::ui::tray_presets::MenuPreset;
 use crate::ui::tray::show_context_menu;
 use crate::ui::window::{DeferredWinAction, FlyoutApp};
 use crate::ui::window_position::position_flyout;
@@ -37,13 +41,28 @@ pub(crate) fn execute_deferred_action(hwnd: HWND, cell: &RefCell<FlyoutApp>, act
             let _ = ReleaseCapture();
             let _ = ShowWindow(hwnd, SW_HIDE);
         },
-        DeferredWinAction::ShowContextMenu { locale, linked, presets } => show_context_menu(hwnd, &locale, linked, &presets),
+        DeferredWinAction::ShowContextMenu { locale, linked, presets } => {
+            open_tray_menu(hwnd, cell, &locale, linked, &presets);
+        }
         DeferredWinAction::DestroyWindow => unsafe { let _ = DestroyWindow(hwnd); },
         DeferredWinAction::DestroyWithSettings(settings) => unsafe {
             let _ = DestroyWindow(settings);
             let _ = DestroyWindow(hwnd);
         },
         DeferredWinAction::OpenSettings => open_settings(hwnd, cell),
+    }
+}
+
+// Temalı menü açılamazsa yerel menü açılır: Çıkış her zaman erişilebilir kalır
+// The native menu stands in when the themed one cannot open, so Exit is always reachable
+fn open_tray_menu(hwnd: HWND, cell: &RefCell<FlyoutApp>, locale: &LocaleBundle, linked: bool, presets: &[MenuPreset]) {
+    let shown = cell.try_borrow().map(|app| (app.config.clone(), app.worker.snapshot().settings.theme, app.apps_light));
+    let themed = shown.is_ok_and(|(config, mode, apps_light)| {
+        let dark = resolve_theme(mode, apps_light).is_dark();
+        tray_menu::show(hwnd, &config, dark, tray_menu::model::build(locale, linked, presets))
+    });
+    if !themed {
+        show_context_menu(hwnd, locale, linked, presets);
     }
 }
 
