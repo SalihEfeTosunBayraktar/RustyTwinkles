@@ -6,13 +6,13 @@
 
 <p>
   <strong>Windows 10/11 için yerel Rust parlaklık ve kontrast sistem tepsisi kontrolcüsü.</strong><br />
-  Kaybolan laptop ekranlarını ve uyku sonrası kopan harici DDC/CI monitörleri tek bir ~3.5 MB taşınabilir <code>.exe</code> içinde kalıcı olarak çözer.
+  Kaybolan laptop ekranlarını ve uyku sonrası kopan harici DDC/CI monitörleri tek bir ~3.7 MB taşınabilir <code>.exe</code> içinde kalıcı olarak çözer.
 </p>
 
 <p>
-  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.14-4CC2FF?style=flat-square" alt="Sürüm v0.1.14" /></a>
+  <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.1.15-4CC2FF?style=flat-square" alt="Sürüm v0.1.15" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0067C0?style=flat-square" alt="Windows 10 / 11" />
-  <img src="https://img.shields.io/badge/boyut-~3.5%20MB-2ea043?style=flat-square" alt="Boyut ~3.5 MB" />
+  <img src="https://img.shields.io/badge/boyut-~3.7%20MB-2ea043?style=flat-square" alt="Boyut ~3.7 MB" />
   <img src="https://img.shields.io/badge/dil-Rust-dea584?style=flat-square" alt="Rust ile geliştirildi" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-8b949e?style=flat-square" alt="MIT Lisansı" /></a>
   <a href="https://rustyard.store/apps/twinkle-rs/"><img src="https://rustyard.store/badge.svg" alt="Rustyard'da listelendi"></a>
@@ -24,7 +24,7 @@
 
 <p>
   <a href="https://github.com/SalihEfeTosunBayraktar/RustyTwinkles/releases/latest">
-    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyTwinkles.exe%20(v0.1.14)-0067C0?style=for-the-badge" alt="RustyTwinkles.exe (v0.1.14) İndir" />
+    <img src="https://img.shields.io/badge/%C4%B0ndir-RustyTwinkles.exe%20(v0.1.15)-0067C0?style=for-the-badge" alt="RustyTwinkles.exe (v0.1.15) İndir" />
   </a>
 </p>
 
@@ -105,7 +105,7 @@ Windows'ta laptop + harici monitör kurulumlarında parlaklık araçları iki kr
 
 | Özellik | Twinkle Tray (Electron) | `RustyTwinkles` (Yerel Rust) |
 | :--- | :--- | :--- |
-| **Bellek / Boyut** | ~150 MB RAM &middot; ~200 MB kurulum | **~19 MB RAM &middot; ~3.5 MB tek `.exe`** |
+| **Bellek / Boyut** | ~150 MB RAM &middot; ~200 MB kurulum | **~19 MB RAM &middot; ~3.7 MB tek `.exe`** |
 | **Arayüz Motoru** | Electron / Chromium | **Win32 + Direct2D1 + DirectWrite** |
 | **Laptop WMI Algılama** | Kimlik uyuşmazlığında ekranı kaçırabilir | **Normalleştirilmiş DisplayConfig + WMI + `\\.\LCD` yedek** |
 | **DDC/CI Uyku / Tak-Çıkar** | Uyku sonrası bayat tutamaç kopması | **Taze RAII tutamaçlar + yeniden deneme + canlı izleyici** |
