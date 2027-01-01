@@ -53,7 +53,6 @@ fn rows_keep_the_order_and_ids_of_the_native_menu() {
 #[test]
 fn link_shows_its_state_and_no_presets_hides_the_submenu() {
     let (off, on) = (model(0, false), model(0, true));
-    assert_ne!(off.rows[2].icon, on.rows[2].icon);
     assert_eq!((off.rows[2].lit, on.rows[2].lit), (false, true));
     assert_eq!((off.rows[2].label.as_str(), on.rows[2].label.as_str()), ("Link Displays", "Unlink Displays"));
     assert!(off.submenu_row().is_none() && off.sub.is_empty() && off.rows.len() == 6);

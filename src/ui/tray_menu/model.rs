@@ -51,11 +51,11 @@ fn row(kind: RowKind, label: &str, icon: &'static str) -> Row {
 
 pub fn build(locale: &LocaleBundle, linked: bool, presets: &[MenuPreset]) -> MenuModel {
     let t = &locale.tray;
-    let (link_text, link_icon) = if linked { (&t.unlink_displays, "link_on") } else { (&t.link_displays, "link") };
+    let link_text = if linked { &t.unlink_displays } else { &t.link_displays };
     let mut rows = vec![
         row(RowKind::Command(CMD_OPEN_PANEL), &t.open_panel, "open"),
         row(RowKind::Command(CMD_REFRESH), &t.refresh_monitors, "refresh"),
-        Row { lit: linked, ..row(RowKind::Command(CMD_TOGGLE_LINK), link_text, link_icon) },
+        Row { lit: linked, ..row(RowKind::Command(CMD_TOGGLE_LINK), link_text, "link") },
     ];
     if !presets.is_empty() {
         rows.push(row(RowKind::Submenu, &locale.presets.tray_submenu, "presets"));
