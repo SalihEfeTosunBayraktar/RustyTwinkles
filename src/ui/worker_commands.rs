@@ -23,6 +23,7 @@ pub fn execute_command(
         UiCommand::SetTheme(theme) => update_settings(coordinator, |s| s.theme = theme),
         UiCommand::SetLanguage(lang) => update_settings(coordinator, |s| s.language = lang),
         UiCommand::SetScrollKey(key) => update_settings(coordinator, |s| s.scroll_key = key),
+        UiCommand::SetTrayIcon(key) => update_settings(coordinator, |s| s.tray_icon = key.to_string()),
         UiCommand::AddSchedule(entry) => {
             let max = coordinator.config().ui.max_schedules;
             mutate_schedules(coordinator, |list| {

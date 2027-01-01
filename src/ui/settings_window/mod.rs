@@ -65,3 +65,7 @@ mod evidence_q42_tests;
 mod evidence_q51_tests;
 #[cfg(test)]
 mod evidence_q34_tests;
+#[cfg(test)]
+mod evidence_q59_tests;
+#[cfg(test)]
+mod tray_icon_picker_tests;

@@ -235,3 +235,17 @@ create_title = "Create the file?"
 create_description = "It is saved to Downloads and never sent on its own"
 cancel_tooltip = "Cancel"
 create_button = "Create"
+
+# Tepsi simgesi seçici / Tray icon picker
+[tray_icon]
+title = "Tray icon: {name}"
+
+[tray_icon.names]
+sun = "Sun"
+sun-filled = "Filled sun"
+sun-dots = "Dotted sun"
+sparkle = "Sparkle"
+monitor = "Monitor"
+bulb = "Bulb"
+sliders = "Sliders"
+glint = "Glint"

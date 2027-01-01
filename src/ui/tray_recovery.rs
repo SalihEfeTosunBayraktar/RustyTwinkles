@@ -41,8 +41,8 @@ pub fn retry_delay_ms(attempt: u32, initial: u64, max: u64) -> u64 {
 
 // Kabuk henüz hazır değilse (oturum açılışı) uygulamadan çıkmaz; None döner, çağıran yeniden dener
 // A not-yet-ready shell (logon autostart) must not exit the app; None means the caller retries
-pub fn install_tray_tolerant(hwnd: HWND, tip: &str, light: bool, theme: &ThemeConfig) -> Option<TrayIcon> {
-    TrayIcon::install(hwnd, tip, light, theme)
+pub fn install_tray_tolerant(hwnd: HWND, tip: &str, light: bool, theme: &ThemeConfig, icon: &str) -> Option<TrayIcon> {
+    TrayIcon::install(hwnd, tip, light, theme, icon)
         .map_err(|err| warn!(error = %err, "tray icon install failed; will retry"))
         .ok()
 }
@@ -66,7 +66,7 @@ pub fn handle_tray_retry_timer(app: &mut FlyoutApp) {
     let locale = app.config.locales.for_language(snap.settings.language);
     let tip = format_tray_tooltip(locale, &snap.monitors, app.tray_scroll_target);
     let light = read_taskbar_light();
-    match TrayIcon::install(app.hwnd, &tip, light, &app.config.theme) {
+    match TrayIcon::install(app.hwnd, &tip, light, &app.config.theme, &snap.settings.tray_icon) {
         Ok(tray) => {
             info!(attempts = app.tray_retry_attempt, "tray icon installed");
             app.tray = Some(tray);

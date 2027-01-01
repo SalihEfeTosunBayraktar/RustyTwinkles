@@ -11,11 +11,12 @@ use windows::Win32::UI::WindowsAndMessaging::{CreateIconIndirect, HICON, ICONINF
 use crate::config::RgbaColor;
 use crate::model::AppError;
 use crate::ui::osd::monitor_work_and_dpi;
+use crate::ui::tray_icon_set::tray_icon_pixels;
 use crate::ui::tray_rect::load_cached_tray_rect;
 
 // Çizim parametreleri bu referans boyutta tanımlıdır ve istenen boyuta ölçeklenir
 // Sun geometry is authored at this reference size and scaled to the requested size
-const REFERENCE_SIZE: f32 = 32.0;
+pub(crate) const REFERENCE_SIZE: f32 = 32.0;
 const RING_RADIUS: f32 = 5.8;
 // 1.45 + 0.5 AA keeps the 1.95 ring weight of the original icon
 const RING_HALF_WIDTH: f32 = 1.45;
@@ -50,9 +51,9 @@ fn tray_raster_size(dpi: u32) -> i32 {
     small_icon_size(dpi).max(REFERENCE_SIZE as i32)
 }
 
-// `size` x `size` ARGB güneş simgesi üretir (ön plan rengi tema yapılandırmasından gelir)
-// Rasterizes a crisp `size` x `size` ARGB vector sun HICON using the configured theme foreground color
-pub fn create_sun_icon(fg_color: RgbaColor, size: i32) -> Result<HICON, AppError> {
+// Seçilen simgeden `size` x `size` HICON üretir (ön plan rengi tema yapılandırmasından gelir)
+// Builds a `size` x `size` HICON of the chosen icon in the configured theme foreground color
+pub fn create_tray_icon(name: &str, fg_color: RgbaColor, size: i32) -> Result<HICON, AppError> {
     let bmi = build_dib_header(size);
     let mut bits: *mut c_void = std::ptr::null_mut();
     // SAFETY: Creates a top-down 32bpp DIB section and fills it with premultiplied BGRA pixels.
@@ -70,7 +71,7 @@ pub fn create_sun_icon(fg_color: RgbaColor, size: i32) -> Result<HICON, AppError
     let pixel_count = (size * size) as usize;
     let pixels = unsafe { std::slice::from_raw_parts_mut(bits.cast::<u32>(), pixel_count) };
     let (r, g, b, _) = fg_color.to_u8_tuple();
-    rasterize_sun_pixels(pixels, size, (r, g, b));
+    pixels.copy_from_slice(&tray_icon_pixels(name, size, (r, g, b)));
     create_icon_from_dib(color_bmp, size)
 }
 
@@ -107,7 +108,7 @@ fn create_icon_from_dib(color_bmp: HBITMAP, size: i32) -> Result<HICON, AppError
     hicon
 }
 
-fn rasterize_sun_pixels(pixels: &mut [u32], size: i32, (r, g, b): (u8, u8, u8)) {
+pub(crate) fn rasterize_sun_pixels(pixels: &mut [u32], size: i32, (r, g, b): (u8, u8, u8)) {
     let scale = size as f32 / REFERENCE_SIZE;
     let center = (size as f32 - 1.0) * 0.5;
     for y in 0..size {
@@ -138,7 +139,7 @@ fn segment_coverage(dx: f32, dy: f32, ux: f32, uy: f32, scale: f32) -> f32 {
     ((RAY_HALF_WIDTH - px.hypot(py)) * scale + 0.5).clamp(0.0, 1.0)
 }
 
-fn pack_premultiplied_bgra(r: u8, g: u8, b: u8, alpha: f32) -> u32 {
+pub(crate) fn pack_premultiplied_bgra(r: u8, g: u8, b: u8, alpha: f32) -> u32 {
     let a = (alpha.clamp(0.0, 1.0) * 255.0).round() as u32;
     let pr = (u32::from(r) * a) / 255;
     let pg = (u32::from(g) * a) / 255;

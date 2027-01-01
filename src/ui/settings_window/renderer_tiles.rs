@@ -1,5 +1,11 @@
+use windows::Win32::Graphics::Direct2D::D2D1_BITMAP_INTERPOLATION_MODE_LINEAR;
+use windows::Win32::UI::WindowsAndMessaging::USER_DEFAULT_SCREEN_DPI;
+
+use crate::backend::app_icons::IconPixels;
 use crate::config::RgbaColor;
-use crate::ui::d2d_helpers::{create_brush, draw_rounded_rect, draw_text, fill_circle, fill_rounded_rect};
+use crate::ui::app_picker::icon_cache::create as create_bitmap;
+use crate::ui::d2d_helpers::{create_brush, draw_rounded_rect, draw_text, fill_circle, fill_rounded_rect, to_d2d_rect};
+use crate::ui::tray_icon_set::tray_icon_pixels;
 use crate::ui::geometry::RectF;
 use crate::ui::path_geometry::fill_icon;
 use crate::ui::settings_window::layout::{CardLayout, ControlRef, SwTarget};
@@ -60,6 +66,7 @@ fn draw_tile(ctx: &SwRenderCtx<'_>, rect: RectF, visual: &TileVisual, selected: 
             fill_icon(ctx.rt, key, icon, &b.text_pri);
         }
         TileVisual::Swatch(key) => draw_swatch(ctx, rect, key, selected),
+        TileVisual::TrayIcon { key, .. } => draw_tray_icon(ctx, rect, key),
     }
 }
 
@@ -71,6 +78,26 @@ fn draw_swatch(ctx: &SwRenderCtx<'_>, rect: RectF, key: &str, selected: bool) {
         let ring = RectF::from_xywh(rect.center_x() - radius - SWATCH_RING_GAP, rect.center_y() - radius - SWATCH_RING_GAP, (radius + SWATCH_RING_GAP) * 2.0, (radius + SWATCH_RING_GAP) * 2.0);
         draw_rounded_rect(ctx.rt, ring, radius + SWATCH_RING_GAP, SELECTED_STROKE, &ctx.brushes.text_pri);
     }
+}
+
+// Tepsinin çizdiği piksellerin aynısı, ekran ölçeğinde ve metin renginde
+// The very pixels the tray draws, at the screen scale and in the text color
+fn draw_tray_icon(ctx: &SwRenderCtx<'_>, rect: RectF, key: &str) {
+    let (mut dpi_x, mut dpi_y) = (0.0, 0.0);
+    // SAFETY: Plain getters on a live render target and brush.
+    let color = unsafe {
+        ctx.rt.GetDpi(&mut dpi_x, &mut dpi_y);
+        ctx.brushes.text_pri.GetColor()
+    };
+    let size = ctx.cfg.picker_icon_size;
+    let px = (size * dpi_x / USER_DEFAULT_SCREEN_DPI as f32).round() as i32;
+    let byte = |c: f32| (c * 255.0).round() as u8;
+    let pixels = tray_icon_pixels(key, px, (byte(color.r), byte(color.g), byte(color.b)));
+    let image = IconPixels { width: px as u32, height: px as u32, bgra: pixels.iter().flat_map(|p| p.to_le_bytes()).collect() };
+    let Some(bitmap) = create_bitmap(ctx.rt, &image) else { return };
+    let at = to_d2d_rect(RectF::from_xywh(rect.center_x() - size * 0.5, rect.center_y() - size * 0.5, size, size));
+    // SAFETY: Live bitmap created on this render target.
+    unsafe { ctx.rt.DrawBitmap(&bitmap, Some(&at), 1.0, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR, None) };
 }
 
 // Kartın solundaki ön ayar simgesi, ön ayar renginde / The preset icon on the left of a card, in the preset color

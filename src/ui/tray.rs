@@ -13,7 +13,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use crate::config::{LocaleBundle, RgbaColor, ThemeConfig};
 use crate::model::AppError;
 use crate::ui::tray_presets::{append_presets_submenu, MenuPreset};
-use crate::ui::tray_icon_art::{create_sun_icon, tray_icon_size_px};
+use crate::ui::tray_icon_art::{create_tray_icon, tray_icon_size_px};
+use crate::ui::tray_icon_set::resolve;
 use crate::ui::tray_wheel::{clamp_utf16, TRAY_TIP_MAX_UTF16};
 
 // Tepsi simgesi geri çağırım iletisi ve menü komut kimlikleri
@@ -30,6 +31,8 @@ pub const TRAY_ICON_UID: u32 = 1;
 // Windows sistem tepsisi simgesini RAII ile yöneten yapı
 // RAII wrapper owning the Windows system tray icon and its programmatic HICON
 pub struct TrayIcon {
+    // Ekrandaki simge; tone gibi yalnız kabuk kabul edince değişir / Icon on screen; like the tone, changes only once accepted
+    icon: &'static str,
     hwnd: HWND,
     hicon: HICON,
     tooltip: String,
@@ -46,10 +49,12 @@ impl TrayIcon {
         tooltip: &str,
         light_taskbar: bool,
         theme: &ThemeConfig,
+        icon: &str,
     ) -> Result<Self, AppError> {
+        let (icon, _) = resolve(icon);
         let light_fg = theme.light.text_primary;
         let dark_fg = theme.dark.text_primary;
-        let hicon = create_sun_icon(if light_taskbar { light_fg } else { dark_fg }, tray_icon_size_px())?;
+        let hicon = create_tray_icon(icon, if light_taskbar { light_fg } else { dark_fg }, tray_icon_size_px())?;
         let clamped_tip = clamp_utf16(tooltip, TRAY_TIP_MAX_UTF16);
         let data = build_notify_data(hwnd, hicon, &clamped_tip);
         // SAFETY: data is properly initialized with cbSize and valid HWND/HICON.
@@ -61,6 +66,7 @@ impl TrayIcon {
             return Err(AppError::Ui("Shell_NotifyIconW(NIM_ADD) failed".into()));
         }
         Ok(Self {
+            icon,
             hwnd,
             hicon,
             tooltip: clamped_tip,
@@ -108,16 +114,28 @@ impl TrayIcon {
     }
 
     // Görev çubuğu teması veya DPI değiştiğinde simgeyi güncel renk ve boyutta yeniden üretir
-    // Rebuilds the sun HICON at the current color and DPI-correct size (theme or DPI change)
+    // Rebuilds the HICON at the current color and DPI-correct size (theme or DPI change)
     pub fn rebuild_icon(&mut self, light_taskbar: bool) {
+        self.replace_icon(self.icon, light_taskbar);
+    }
+
+    // Ayardaki simge ekrandakinden farklıysa yeniler / Rebuilds when the setting names another icon
+    pub fn set_icon(&mut self, name: &str) {
+        let (icon, _) = resolve(name);
+        if icon != self.icon {
+            self.replace_icon(icon, self.light);
+        }
+    }
+
+    fn replace_icon(&mut self, icon: &'static str, light_taskbar: bool) {
         let fg = if light_taskbar { self.light_fg } else { self.dark_fg };
-        let Ok(next_icon) = create_sun_icon(fg, tray_icon_size_px()) else {
+        let Ok(next_icon) = create_tray_icon(icon, fg, tray_icon_size_px()) else {
             return;
         };
         let data = build_notify_data(self.hwnd, next_icon, &self.tooltip);
         // SAFETY: Updates existing tray icon with newly created HICON.
         if unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) }.as_bool() {
-            self.light = light_taskbar;
+            (self.icon, self.light) = (icon, light_taskbar);
             let old = std::mem::replace(&mut self.hicon, next_icon);
             unsafe {
                 let _ = DestroyIcon(old);
@@ -230,6 +248,7 @@ mod tests {
     fn a_refused_icon_change_is_not_remembered_as_done() {
         let theme = ThemeConfig::from_toml_str(include_str!("../../config/theme.toml")).unwrap();
         let mut tray = TrayIcon {
+            icon: "sun",
             hwnd: HWND::default(),
             hicon: HICON::default(),
             tooltip: String::new(),
@@ -240,5 +259,7 @@ mod tests {
         };
         tray.rebuild_icon(false);
         assert!(tray.is_light(), "the black icon is still on screen, so the next check must try again");
+        tray.set_icon("monitor");
+        assert_eq!(tray.icon, "sun", "a refused icon choice is tried again too");
     }
 }

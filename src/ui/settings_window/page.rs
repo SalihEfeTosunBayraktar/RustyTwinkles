@@ -41,6 +41,8 @@ pub struct MenuEntry {
 pub enum TileVisual {
     Icon(&'static str),
     Swatch(String),
+    // Tepsi simgesi anahtarı ve ipucunda gösterilen adı / Tray icon key and the name its tooltip shows
+    TrayIcon { key: &'static str, name: String },
 }
 
 #[derive(Debug, Clone, PartialEq)]

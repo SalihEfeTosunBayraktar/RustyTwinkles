@@ -31,11 +31,15 @@ pub mod renderer_main;
 pub mod renderer_tooltip;
 pub mod settings_window;
 pub mod state;
+pub mod svg_flatten;
 pub mod svg_path;
+pub mod svg_raster;
+pub mod svg_shapes;
 pub mod theme_resolver;
 mod theme_sync;
 pub mod tray;
 pub mod tray_icon_art;
+pub mod tray_icon_set;
 pub mod tray_presets;
 pub mod tray_wheel;
 pub mod tray_wheel_logic;
@@ -80,6 +84,8 @@ mod osd_render_tests;
 mod renderer_evidence_tests;
 #[cfg(test)]
 mod tray_wheel_tests;
+#[cfg(test)]
+mod tray_icon_tests;
 #[cfg(test)]
 mod worker_commands_tests;
 #[cfg(test)]

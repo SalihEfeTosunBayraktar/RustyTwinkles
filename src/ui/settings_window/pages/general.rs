@@ -1,5 +1,6 @@
 use crate::config::SettingsWindowStrings;
 use crate::model::{Language, ScrollKey, ThemeMode};
+use crate::ui::settings_window::pages::tray_icon;
 use crate::ui::settings_window::page::{
     ActionCtx, CardSpec, ControlId, ControlKind, ControlSpec, PageCtx, PageItem, SettingsPage,
 };
@@ -59,7 +60,7 @@ impl SettingsPage for GeneralPage {
             labels: w.scroll_key_names.clone(),
             selected: SCROLL_KEYS.iter().position(|k| *k == settings.scroll_key),
         });
-        vec![autostart, theme, language, scroll_key, bug_report::entry_card(ctx)]
+        vec![autostart, theme, language, scroll_key, tray_icon::grid(ctx), bug_report::entry_card(ctx)]
     }
 
     fn activate(&self, id: ControlId, option: usize, ctx: &mut ActionCtx<'_>) {
@@ -68,6 +69,7 @@ impl SettingsPage for GeneralPage {
             THEME => THEMES.get(option).map(|t| UiCommand::SetTheme(*t)),
             LANGUAGE => LANGUAGES.get(option).map(|l| UiCommand::SetLanguage(*l)),
             SCROLL_KEY => SCROLL_KEYS.get(option).map(|k| UiCommand::SetScrollKey(*k)),
+            other if tray_icon::command(other).is_some() => tray_icon::command(other),
             other => {
                 bug_report::activate(other, ctx);
                 None

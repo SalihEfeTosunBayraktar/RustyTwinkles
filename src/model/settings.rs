@@ -37,6 +37,9 @@ pub enum ScrollKey {
     Alt,
 }
 
+// Varsayılan tepsi simgesinin anahtarı / Key of the default tray icon
+pub const DEFAULT_TRAY_ICON: &str = "sun";
+
 // Saat bazlı otomatik parlaklık kuralı / Time-of-day automatic brightness rule
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScheduleEntry {
@@ -100,6 +103,8 @@ pub struct UserSettings {
     pub skip_bug_report_notice: bool,
     // Tepside tek ekran kaydırma tuşu; eski dosyalarda Ctrl / Key for scrolling one display at the tray; Ctrl for older files
     pub scroll_key: ScrollKey,
+    // Tepsi simgesi; ad olarak saklanır ki bilinmeyen değer dosyayı bozmasın / Tray icon, kept as a name so an unknown value cannot break the file
+    pub tray_icon: String,
 }
 
 impl Default for UserSettings {
@@ -126,6 +131,7 @@ impl UserSettings {
             time_based_enabled: true,
             skip_bug_report_notice: false,
             scroll_key: ScrollKey::default(),
+            tray_icon: DEFAULT_TRAY_ICON.to_string(),
         }
     }
 }

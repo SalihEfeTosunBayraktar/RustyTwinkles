@@ -235,3 +235,17 @@ create_title = "Dosya oluşturulsun mu?"
 create_description = "İndirilenler'e kaydedilir, kendiliğinden gönderilmez"
 cancel_tooltip = "Vazgeç"
 create_button = "Oluştur"
+
+# Tepsi simgesi seçici / Tray icon picker
+[tray_icon]
+title = "Tepsi simgesi: {name}"
+
+[tray_icon.names]
+sun = "Güneş"
+sun-filled = "Dolu güneş"
+sun-dots = "Noktalı güneş"
+sparkle = "Parıltı"
+monitor = "Monitör"
+bulb = "Ampul"
+sliders = "Kaydırıcı"
+glint = "Işıltı"

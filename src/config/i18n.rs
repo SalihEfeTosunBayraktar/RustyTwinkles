@@ -188,6 +188,7 @@ pub struct LocaleBundle {
     pub schedule_page: SchedulePageStrings,
     pub idle_page: IdlePageStrings,
     pub bug_report: crate::config::BugReportStrings,
+    pub tray_icon: crate::config::TrayIconStrings,
 }
 
 impl LocaleBundle {

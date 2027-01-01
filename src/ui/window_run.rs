@@ -74,6 +74,7 @@ fn init_flyout_app(
     let locale = config.locales.for_language(language);
     set_fallback_names(&locale.status);
     let title = locale.app.title.clone();
+    let tray_icon = coordinator.settings().tray_icon.clone();
     let initial_tip = format_tray_tooltip(locale, &[], None);
     let hwnd = create_flyout_hwnd(WINDOW_CLASS, &title, Some(wnd_proc), initial_w as i32, INITIAL_HEIGHT_PX as i32)?;
     let guard = HwndGuard::new(hwnd);
@@ -88,7 +89,7 @@ fn init_flyout_app(
     }
 
     let renderer = FlyoutRenderer::new(&config.theme, config.app.ui.gpu_rendering)?;
-    let tray = install_tray_tolerant(hwnd, &initial_tip, read_taskbar_light(), &config.theme);
+    let tray = install_tray_tolerant(hwnd, &initial_tip, read_taskbar_light(), &config.theme, &tray_icon);
     let tray_wheel = install_tray_wheel_hook(hwnd);
     let foreground_hook = crate::ui::foreground::ForegroundHook::install(hwnd).inspect_err(|e| tracing::warn!(error = %e, "foreground hook unavailable; app profiles disabled")).ok();
     let osd = create_osd(hwnd, &config);

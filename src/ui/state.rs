@@ -68,6 +68,7 @@ pub enum UiCommand {
     SetTheme(ThemeMode),
     SetLanguage(Language),
     SetScrollKey(ScrollKey),
+    SetTrayIcon(&'static str),
     AddSchedule(ScheduleEntry),
     UpdateSchedule(ScheduleEntry),
     ToggleSchedule(String),

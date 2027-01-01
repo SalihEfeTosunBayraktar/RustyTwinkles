@@ -11,7 +11,7 @@ use crate::ui::settings_window::state::{Env, Outcome, SwState};
 use crate::ui::state::{UiCommand, UiSnapshot};
 
 const SIZE: (f32, f32) = (980.0, 660.0);
-const ENTRY: usize = 4;
+const ENTRY: usize = 5;
 const SKIP: ControlRef = ControlRef { item: 5, control: 0 };
 const CANCEL: ControlRef = ControlRef { item: 6, control: 0 };
 const CREATE: ControlRef = ControlRef { item: 6, control: 1 };

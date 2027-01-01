@@ -212,6 +212,7 @@ impl FlyoutApp {
         self.sync_fallback_language(snap.settings.language);
         set_scroll_key(snap.settings.scroll_key);
         sync_tray_tooltip(self, &snap);
+        self.tray.iter_mut().for_each(|tray| tray.set_icon(&snap.settings.tray_icon));
         sync_power_morphs(self, &snap.monitors);
         self.sync_dwm_dark(resolve_theme(snap.settings.theme, self.apps_light).is_dark());
         if let Some(settings) = self.settings_window {

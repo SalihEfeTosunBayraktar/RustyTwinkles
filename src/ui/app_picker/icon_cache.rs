@@ -30,7 +30,7 @@ impl IconCache {
     }
 }
 
-fn create(rt: &ID2D1RenderTarget, px: &IconPixels) -> Option<ID2D1Bitmap> {
+pub(crate) fn create(rt: &ID2D1RenderTarget, px: &IconPixels) -> Option<ID2D1Bitmap> {
     if px.width == 0 || px.bgra.len() < (px.width * px.height * 4) as usize {
         return None;
     }

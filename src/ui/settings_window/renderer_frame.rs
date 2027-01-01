@@ -9,7 +9,7 @@ use crate::ui::geometry::RectF;
 use crate::ui::icons::draw_glyph;
 use crate::ui::renderer_tooltip::compute_tooltip_rect;
 use crate::ui::settings_window::layout::{Hit, SwTarget};
-use crate::ui::settings_window::page::ControlKind;
+use crate::ui::settings_window::page::{ControlKind, TileVisual};
 use crate::ui::settings_window::pages::registry;
 use crate::ui::settings_window::renderer_cards::draw_items;
 use crate::ui::settings_window::resources::{SwBrushes, SwFormats};
@@ -132,7 +132,7 @@ fn draw_scrollbar(ctx: &SwRenderCtx<'_>) {
     fill_rounded_rect(ctx.rt, bar, SCROLLBAR_W * 0.5, &ctx.brushes.scrollbar);
 }
 
-// Simge düğmeleri ve kompakt gezinme için ipucu / Tooltip for icon buttons and the compact navigation
+// Simge düğmeleri, tepsi simgesi karoları ve kompakt gezinme için ipucu / Tooltip for icon buttons, tray icon tiles and the compact navigation
 fn draw_hover_tooltip(ctx: &SwRenderCtx<'_>) {
     let Some((anchor, text)) = ctx.state.hovered.and_then(|h| tooltip_for(ctx, h)) else { return };
     let l = &ctx.frame.layout;
@@ -150,7 +150,9 @@ fn tooltip_for(ctx: &SwRenderCtx<'_>, hit: Hit) -> Option<(RectF, String)> {
             Some((*l.nav.items.get(i)?, registry().get(i)?.title(&ctx.locale.settings_window).to_string()))
         }
         SwTarget::Control(r) => match &ctx.frame.spec(r)?.kind {
-            ControlKind::IconButton { tooltip, .. } => Some((l.to_window(l.control(r)?.rect, ctx.state.scroll), tooltip.clone())),
+            ControlKind::IconButton { tooltip, .. } | ControlKind::Tile { visual: TileVisual::TrayIcon { name: tooltip, .. }, .. } => {
+                Some((l.to_window(l.control(r)?.rect, ctx.state.scroll), tooltip.clone()))
+            }
             _ => None,
         },
         _ => None,

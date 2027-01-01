@@ -19,6 +19,7 @@ mod schedule_edit;
 mod schedule_edit_tests;
 #[cfg(test)]
 mod schedule_tests;
+mod tray_icon;
 
 use crate::ui::settings_window::page::SettingsPage;
 
