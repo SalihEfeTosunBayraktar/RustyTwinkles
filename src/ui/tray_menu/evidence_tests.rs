@@ -12,7 +12,9 @@ const DPI: f32 = 192.0;
 
 fn presets(names: &[&str]) -> Vec<MenuPreset> {
     let icons = ["sun", "moon", "film", "gamepad", "briefcase"];
-    names.iter().enumerate().map(|(i, n)| MenuPreset { name: (*n).into(), icon: icons[i % icons.len()].into(), active: i == 1 }).collect()
+    let colors = ["amber", "indigo", "rose", "sage", "sky"];
+    let preset = |(i, n): (usize, &&str)| MenuPreset { name: (*n).into(), icon: icons[i % icons.len()].into(), color: colors[i % colors.len()].into(), active: i == 1 };
+    names.iter().enumerate().map(preset).collect()
 }
 
 // Önceden çarpılmış menü görüntüsünü düz bir zeminin üstüne koyar / Lays the premultiplied menu picture over a flat desktop tone
@@ -30,7 +32,7 @@ fn write_tray_menu_evidence_when_requested() {
     let en = ["Day", "Night", "Movie night", "Gaming", "A very long preset name for late work sessions"];
     let shots = [("q60-menu-dark-tr.png", true, Language::Tr, tr, (32, 40, 56)), ("q60-menu-light-en.png", false, Language::En, en, (200, 212, 226))];
     for (file, dark, language, names, back) in shots {
-        let model = build(bundle.locales.for_language(language), true, &presets(&names));
+        let model = build(bundle.locales.for_language(language), dark, &presets(&names));
         let painter = Painter::new(&bundle, dark).unwrap();
         let widest = (painter.widest(&model.rows), painter.widest(&model.sub));
         let work = windows::Win32::Foundation::RECT { left: 0, top: 0, right: 2880, bottom: 1700 };

@@ -9,7 +9,7 @@ use windows::Win32::Graphics::Direct2D::{
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 
 use crate::model::AppError;
-use crate::ui::d2d_helpers::{draw_rounded_rect, draw_text, fill_rounded_rect, to_d2d_rect};
+use crate::ui::d2d_helpers::{create_brush, draw_rounded_rect, draw_text, fill_rounded_rect, to_d2d_rect};
 use crate::ui::geometry::RectF;
 use crate::ui::osd_render::OsdBitmap;
 use crate::ui::path_geometry::{fill_icon, fill_segments};
@@ -69,6 +69,8 @@ impl Painter {
 
     fn row(&self, rt: &ID2D1RenderTarget, b: &Brushes, row: &Row, rect: RectF, on: bool) {
         let v = &self.view;
+        let tone = row.color.as_deref().and_then(|key| self.presets.tone(key, self.dark)).and_then(|c| create_brush(rt, c).ok());
+        let accent = tone.as_ref().unwrap_or(&b.accent);
         if row.kind == RowKind::Separator {
             let line = RectF::from_xywh(rect.left + v.row_pad, rect.center_y().floor(), rect.width() - 2.0 * v.row_pad, 1.0);
             fill_rounded_rect(rt, line, 0.0, &b.border);
@@ -77,12 +79,12 @@ impl Painter {
         if on {
             fill_rounded_rect(rt, rect, v.row_radius, &b.hover);
             let pill = RectF::from_xywh(rect.left, rect.center_y() - v.pill_height * 0.5, v.pill_width, v.pill_height);
-            fill_rounded_rect(rt, pill, v.pill_width * 0.5, &b.accent);
+            fill_rounded_rect(rt, pill, v.pill_width * 0.5, accent);
         }
         let square = |left: f32| RectF::from_xywh(left, rect.center_y() - v.icon_size * 0.5, v.icon_size, v.icon_size);
         let left = square(rect.left + v.row_pad);
         let right = square(rect.right - v.row_pad - v.icon_size);
-        let tint = if on { &b.accent } else { &b.quiet };
+        let tint = if on || row.lit || tone.is_some() { accent } else { &b.quiet };
         match &row.icon {
             Some(Icon::Menu(key)) => self.icon(rt, key, left, tint),
             Some(Icon::Preset(key)) => fill_icon(rt, key, left, tint),
@@ -93,7 +95,7 @@ impl Painter {
         if row.kind == RowKind::Submenu {
             self.icon(rt, "chevron", right, &b.quiet);
         } else if row.checked {
-            self.icon(rt, "check", right, &b.accent);
+            self.icon(rt, "check", right, accent);
         }
     }
 

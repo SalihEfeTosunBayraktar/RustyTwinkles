@@ -8,7 +8,7 @@ use windows::Win32::Graphics::DirectWrite::{
     DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_TRIMMING, DWRITE_TRIMMING_GRANULARITY_CHARACTER,
 };
 
-use crate::config::{ConfigBundle, RgbaColor, SettingsPalette, ThemePalette, TrayMenuConfig};
+use crate::config::{ConfigBundle, PresetsTheme, RgbaColor, SettingsPalette, ThemePalette, TrayMenuConfig};
 use crate::model::AppError;
 use crate::ui::d2d_helpers::{create_brush, create_text_format, fill_rounded_rect, measure_text_width};
 use crate::ui::geometry::RectF;
@@ -24,6 +24,8 @@ pub struct Painter {
     pub(super) icons: HashMap<String, Vec<Seg>>,
     pub(super) palette: ThemePalette,
     pub(super) surfaces: SettingsPalette,
+    pub(super) presets: PresetsTheme,
+    pub(super) dark: bool,
 }
 
 // Kare başına fırçalar / Brushes of one frame
@@ -49,7 +51,7 @@ impl Painter {
         let icons = view.icons.iter().map(|(key, d)| (key.clone(), parse(d))).collect();
         let (palette, surfaces) = if dark { (&theme.dark, &theme.settings_window.dark) } else { (&theme.light, &theme.settings_window.light) };
         let (palette, surfaces) = (palette.clone(), surfaces.clone());
-        Ok(Self { view, radius: config.app.ui.corner_radius as f32, dwrite, format, icons, palette, surfaces })
+        Ok(Self { view, radius: config.app.ui.corner_radius as f32, dwrite, format, icons, palette, surfaces, presets: theme.presets.clone(), dark })
     }
 
     pub fn widest(&self, model_rows: &[crate::ui::tray_menu::model::Row]) -> f32 {

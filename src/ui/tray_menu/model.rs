@@ -23,6 +23,10 @@ pub struct Row {
     pub kind: RowKind,
     pub label: String,
     pub icon: Option<Icon>,
+    // Ön ayarın palet rengi; simge, işaret ve vurgu onunla çizilir / The preset's palette color, used for its icon, check and marker
+    pub color: Option<String>,
+    // Açık durumdaki satırın simgesi vurgu rengiyle çizilir / The icon of a switched-on row takes the accent color
+    pub lit: bool,
     // Sağda onay işareti / Check mark on the right
     pub checked: bool,
     pub enabled: bool,
@@ -42,29 +46,29 @@ impl MenuModel {
 }
 
 fn row(kind: RowKind, label: &str, icon: &'static str) -> Row {
-    Row { kind, label: label.to_string(), icon: Some(Icon::Menu(icon)), checked: false, enabled: true }
+    Row { kind, label: label.to_string(), icon: Some(Icon::Menu(icon)), color: None, lit: false, checked: false, enabled: true }
 }
 
 pub fn build(locale: &LocaleBundle, linked: bool, presets: &[MenuPreset]) -> MenuModel {
     let t = &locale.tray;
-    let link_text = if linked { &t.unlink_displays } else { &t.link_displays };
-    let mut link = row(RowKind::Command(CMD_TOGGLE_LINK), link_text, "link");
-    link.checked = linked;
+    let (link_text, link_icon) = if linked { (&t.unlink_displays, "link_on") } else { (&t.link_displays, "link") };
     let mut rows = vec![
         row(RowKind::Command(CMD_OPEN_PANEL), &t.open_panel, "open"),
         row(RowKind::Command(CMD_REFRESH), &t.refresh_monitors, "refresh"),
-        link,
+        Row { lit: linked, ..row(RowKind::Command(CMD_TOGGLE_LINK), link_text, link_icon) },
     ];
     if !presets.is_empty() {
         rows.push(row(RowKind::Submenu, &locale.presets.tray_submenu, "presets"));
     }
     rows.push(row(RowKind::Command(CMD_SETTINGS), &t.settings, "settings"));
-    rows.push(Row { kind: RowKind::Separator, label: String::new(), icon: None, checked: false, enabled: false });
+    rows.push(Row { kind: RowKind::Separator, label: String::new(), icon: None, color: None, lit: false, checked: false, enabled: false });
     rows.push(row(RowKind::Command(CMD_EXIT), &t.exit, "exit"));
     let sub = presets.iter().enumerate().map(|(i, p)| Row {
         kind: RowKind::Command(CMD_PRESET_BASE + i),
         label: p.name.clone(),
         icon: Some(Icon::Preset(p.icon.clone())),
+        color: Some(p.color.clone()),
+        lit: false,
         checked: p.active,
         enabled: true,
     });

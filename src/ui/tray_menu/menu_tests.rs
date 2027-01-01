@@ -15,7 +15,7 @@ pub(super) const WORK: RECT = RECT { left: 0, top: 0, right: 1920, bottom: 1032 
 
 fn presets(count: usize) -> Vec<MenuPreset> {
     let names = ["Day", "Night", "Movie"];
-    (0..count).map(|i| MenuPreset { name: names.get(i).map_or(format!("Preset {i}"), |n| n.to_string()), icon: "moon".into(), active: i == 1 }).collect()
+    (0..count).map(|i| MenuPreset { name: names.get(i).map_or(format!("Preset {i}"), |n| n.to_string()), icon: "moon".into(), color: "indigo".into(), active: i == 1 }).collect()
 }
 
 fn model(count: usize, linked: bool) -> MenuModel {
@@ -47,12 +47,14 @@ fn rows_keep_the_order_and_ids_of_the_native_menu() {
     assert_eq!(commands(&m.sub), [CMD_PRESET_BASE, CMD_PRESET_BASE + 1, CMD_PRESET_BASE + 2]);
     assert_eq!(commands(&m.sub).iter().map(|c| preset_index(*c, 3)).collect::<Vec<_>>(), [Some(0), Some(1), Some(2)]);
     assert_eq!(m.sub.iter().map(|r| r.checked).collect::<Vec<_>>(), [false, true, false]);
+    assert!(m.sub.iter().all(|r| r.color.as_deref() == Some("indigo")) && m.rows.iter().all(|r| r.color.is_none()));
 }
 
 #[test]
 fn link_shows_its_state_and_no_presets_hides_the_submenu() {
     let (off, on) = (model(0, false), model(0, true));
-    assert_eq!((off.rows[2].checked, on.rows[2].checked), (false, true));
+    assert_ne!(off.rows[2].icon, on.rows[2].icon);
+    assert_eq!((off.rows[2].lit, on.rows[2].lit), (false, true));
     assert_eq!((off.rows[2].label.as_str(), on.rows[2].label.as_str()), ("Link Displays", "Unlink Displays"));
     assert!(off.submenu_row().is_none() && off.sub.is_empty() && off.rows.len() == 6);
 }

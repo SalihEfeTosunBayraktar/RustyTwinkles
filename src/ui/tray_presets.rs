@@ -16,13 +16,15 @@ pub struct MenuPreset {
     pub name: String,
     // Katalog simge anahtarı / Catalog icon key
     pub icon: String,
+    // Palet renk anahtarı / Palette color key
+    pub color: String,
     pub active: bool,
 }
 
 pub fn menu_presets(presets: &[Preset], monitors: &[MonitorInfo]) -> Vec<MenuPreset> {
     presets
         .iter()
-        .map(|p| MenuPreset { name: p.name.clone(), icon: p.icon.clone(), active: is_active(p, monitors) })
+        .map(|p| MenuPreset { name: p.name.clone(), icon: p.icon.clone(), color: p.color.clone(), active: is_active(p, monitors) })
         .collect()
 }
 
